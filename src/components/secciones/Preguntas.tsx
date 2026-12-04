@@ -1,5 +1,5 @@
 import { PREGUNTAS, type Pregunta } from '@/lib/contenido'
-import { NEGOCIO, WA_CONSULTA } from '@/lib/negocio'
+import { WA_CONSULTA } from '@/lib/negocio'
 
 /**
  * FAQ (docs/07-copy-y-contenido.md §C.9 y §E).
@@ -47,7 +47,7 @@ export function Preguntas({
         </div>
 
         <p className="revelar mt-8 text-[0.9375rem]">
-          ¿Te quedó otra duda?{' '}
+          ¿Otra duda?{' '}
           <a
             href={WA_CONSULTA}
             target="_blank"
@@ -55,13 +55,6 @@ export function Preguntas({
             className="font-semibold text-[var(--color-terracota)] underline underline-offset-2"
           >
             Escríbenos por WhatsApp
-          </a>{' '}
-          o a{' '}
-          <a
-            href={`mailto:${NEGOCIO.email}`}
-            className="font-semibold text-[var(--color-terracota)] underline underline-offset-2"
-          >
-            {NEGOCIO.email}
           </a>
           .
         </p>

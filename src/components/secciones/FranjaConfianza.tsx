@@ -1,31 +1,15 @@
-import { formatearPrecio } from '@/lib/catalogo'
-import { ENVIO_GRATIS_DESDE, COMUNAS } from '@/lib/logistica'
-
 /**
- * Franja de confianza (docs/07-copy-y-contenido.md §C.2).
+ * Franja de confianza (docs/07 §C.2, recortada en docs/13 §5).
  *
- * Las cuatro cosas que este ICP necesita saber antes de seguir leyendo:
- * cuánto sale el envío, dónde llega, si es seguro pagar y cómo lo van a
- * contactar. Cuatro datos, sin adornos.
+ * Cuatro hechos operativos, sin repetir el precio del despacho: ese vive en
+ * la barra de anuncio y en la sección de cobertura, y en ningún otro lugar.
  */
 
 const PUNTOS = [
-  {
-    titulo: `Despacho gratis desde ${formatearPrecio(ENVIO_GRATIS_DESDE)}`,
-    detalle: 'Bajo ese monto, $3.990.',
-  },
-  {
-    titulo: `Entrega personal en ${COMUNAS.length} comunas`,
-    detalle: 'La hacemos nosotros, no un courier.',
-  },
-  {
-    titulo: 'Pago seguro con Mercado Pago',
-    detalle: 'No vemos ni guardamos tu tarjeta.',
-  },
-  {
-    titulo: 'Coordinamos por WhatsApp',
-    detalle: 'Te escribimos dentro de 24 horas.',
-  },
+  { titulo: 'Entrega en persona', detalle: 'No un courier.' },
+  { titulo: 'Pago con Mercado Pago', detalle: 'No vemos tu tarjeta.' },
+  { titulo: 'Coordinamos por WhatsApp', detalle: 'Dentro de 24 horas.' },
+  { titulo: 'Boleta por correo', detalle: 'Con la confirmación.' },
 ]
 
 export function FranjaConfianza() {
@@ -35,20 +19,22 @@ export function FranjaConfianza() {
       className="border-y-2 border-[var(--color-carbon)] bg-[var(--color-beige)]"
     >
       <div className="contenedor">
-        <ul className="grid grid-cols-1 divide-y divide-[var(--color-beige-borde)] sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4">
+        <ul className="grid grid-cols-2 lg:grid-cols-4">
           {PUNTOS.map((punto, i) => (
             <li
               key={punto.titulo}
-              className={`flex flex-col gap-0.5 py-4 sm:px-5 ${
-                i > 0 ? 'lg:border-l lg:border-[var(--color-beige-borde)]' : ''
-              } ${i === 1 || i === 3 ? 'sm:border-l sm:border-[var(--color-beige-borde)]' : ''} ${
-                i < 2 ? 'sm:border-b sm:border-[var(--color-beige-borde)] lg:border-b-0' : ''
+              className={`flex flex-col gap-0.5 py-4 pr-3 sm:px-5 ${
+                i % 2 === 1 ? 'border-l border-[var(--color-beige-borde)] pl-3' : ''
+              } ${i > 1 ? 'border-t border-[var(--color-beige-borde)] lg:border-t-0' : ''} ${
+                i === 2 ? 'lg:border-l' : ''
               }`}
             >
               <p className="text-sm leading-snug font-semibold text-[var(--color-carbon)]">
                 {punto.titulo}
               </p>
-              <p className="text-sm text-[var(--color-gris)]">{punto.detalle}</p>
+              <p className="text-[0.8125rem] leading-snug text-[var(--color-gris)]">
+                {punto.detalle}
+              </p>
             </li>
           ))}
         </ul>

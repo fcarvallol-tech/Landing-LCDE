@@ -1,9 +1,7 @@
 'use client'
 
-import { CATALOGO, PRODUCTOS, formatearPrecio, type IdProducto } from '@/lib/catalogo'
-import { COMUNAS, COSTO_ENVIO, ENVIO_GRATIS_DESDE } from '@/lib/logistica'
+import { CATALOGO, PRODUCTOS, type IdProducto } from '@/lib/catalogo'
 import { CardProducto } from '@/components/CardProducto'
-import { Torre } from '@/components/Piezas'
 import { useCarrito } from '@/components/CarritoProvider'
 
 /**
@@ -12,8 +10,19 @@ import { useCarrito } from '@/components/CarritoProvider'
  * Va inmediatamente después del hero, con una cabecera de una línea: lo que
  * importa es que el borde de las tarjetas asome en la primera pantalla.
  *
- * Debajo de la grilla, la franja de cobertura: dónde entregamos, en grande y
- * sin letra chica (CLAUDE.md, regla 5).
+ * Celular (bajo 640px): una fila que se desliza con el dedo, con el borde de
+ * la tarjeta siguiente asomando para que se entienda que hay más. Scroll
+ * nativo con scroll-snap: sin librerías, sin flechas, sin avance automático
+ * (docs/13 §7: un carrusel que se mueve solo esconde productos y provoca
+ * toques equivocados justo sobre los botones de compra).
+ *
+ * Tablet y computador: grilla con todas las tarjetas a la vista; desde 1280px,
+ * las cinco en una sola fila. Al entrar en
+ * pantalla aparecen escalonadas, 120ms entre una y otra (.revelar-tarjeta en
+ * globals.css). Con prefers-reduced-motion aparecen de inmediato.
+ *
+ * La franja de cobertura que iba debajo se eliminó: duplicaba la sección de
+ * cobertura (docs/13 §1).
  */
 export function Packs({
   titulo = 'Cuatro formas de empezar. Una de seguir.',
@@ -32,7 +41,7 @@ export function Packs({
   const productos = orden ? orden.map((id) => CATALOGO[id]) : PRODUCTOS
 
   return (
-    <section id="packs" className="contenedor pt-1 pb-14 sm:pb-20" aria-labelledby="packs-titulo">
+    <section id="packs" className="contenedor pt-5 pb-14 sm:pt-8 sm:pb-20" aria-labelledby="packs-titulo">
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
         <h2 id="packs-titulo" className="text-[length:var(--text-h3)]">
           {titulo}
@@ -42,36 +51,30 @@ export function Packs({
         </p>
       </div>
 
-      <div className="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {productos.map((producto) => {
+      <ul
+        className="fila-packs mt-4 sm:grid sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 xl:grid-cols-5 xl:gap-4"
+        aria-label="Packs disponibles"
+      >
+        {productos.map((producto, i) => {
           const info = stock[producto.id]
           return (
-            <CardProducto
+            <li
               key={producto.id}
-              producto={producto}
-              agotado={info?.agotado ?? false}
-              mostrarUltimas={info?.mostrarUltimas ?? false}
-              stock={info?.stock ?? 0}
-              etiqueta={etiquetas?.[producto.id]}
-              mostrarEdad={mostrarEdad}
-            />
+              className="revelar-tarjeta flex"
+              style={{ transitionDelay: `${i * 120}ms` }}
+            >
+              <CardProducto
+                producto={producto}
+                agotado={info?.agotado ?? false}
+                mostrarUltimas={info?.mostrarUltimas ?? false}
+                stock={info?.stock ?? 0}
+                etiqueta={etiquetas?.[producto.id]}
+                mostrarEdad={mostrarEdad}
+              />
+            </li>
           )
         })}
-      </div>
-
-      {/* Franja de cobertura: visible y en grande, no escondida al final. */}
-      <div className="mt-8 flex items-start gap-3 rounded-xl border border-[var(--color-beige-borde)] bg-[var(--color-beige)] p-4 sm:p-5">
-        <Torre className="mt-0.5 h-6 w-auto shrink-0 text-[var(--color-terracota)]" />
-        <p className="text-[0.9375rem] leading-relaxed">
-          <strong className="font-semibold text-[var(--color-carbon)]">
-            Entregamos personalmente
-          </strong>{' '}
-          en {COMUNAS.slice(0, -1).join(', ')} y {COMUNAS[COMUNAS.length - 1]}. Solo en esas
-          comunas. Despacho gratis desde{' '}
-          <span className="precio font-semibold">{formatearPrecio(ENVIO_GRATIS_DESDE)}</span>;
-          bajo ese monto, <span className="precio">{formatearPrecio(COSTO_ENVIO)}</span>.
-        </p>
-      </div>
+      </ul>
     </section>
   )
 }

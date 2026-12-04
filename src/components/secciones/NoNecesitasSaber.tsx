@@ -5,7 +5,7 @@ import { Caballo } from '@/components/Piezas'
  *
  * Resuelve la objeción principal del ICP, que casi nunca se dice en voz alta:
  * el papá o la mamá teme que le regalen algo que después no va a poder
- * acompañar. Se responde directo, sin rodeos y sin venderle un curso.
+ * acompañar. Se responde directo, sin rodeos y sin venderle un curso. Un solo párrafo (docs/13 §1).
  */
 export function NoNecesitasSaber() {
   return (
@@ -19,18 +19,10 @@ export function NoNecesitasSaber() {
             <h2 className="text-[length:var(--text-h2)]">
               No necesitas saber jugar.
             </h2>
-            <div className="mt-4 flex flex-col gap-4 text-lg leading-relaxed">
-              <p className="medida">
-                El ajedrez se aprende jugando. Las reglas básicas caben en una tarde: cómo
-                se mueve cada pieza, qué es el jaque, qué es el mate. Después de eso ya
-                están jugando, mal, los dos, y esa es exactamente la parte buena.
-              </p>
-              <p className="medida">
-                Lo más probable es que tu hijo te gane antes de lo que te gustaría. También
-                es lo mejor que puede pasar: aprender a perder frente a alguien que lo
-                quiere es parte del regalo.
-              </p>
-            </div>
+            <p className="medida mt-4 text-lg leading-relaxed">
+              Las reglas básicas caben en una tarde y el resto se aprende jugando. Lo más
+              probable es que tu hijo te gane pronto, y eso también es parte del regalo.
+            </p>
 
             <a href="#packs" className="btn btn-primario mt-6">
               Ver los packs

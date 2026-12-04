@@ -208,6 +208,102 @@ p {
   }
 }
 
+/* ── Fila de packs (docs/13 §7) ────────────────────────────────────────────
+   Celular: fila horizontal que se desliza con el dedo, scroll nativo con
+   scroll-snap. La fila se sale del .contenedor hasta los bordes de la
+   pantalla, y cada tarjeta mide el ancho visible menos el margen, el espacio
+   entre tarjetas y ~20px de la siguiente asomando. */
+
+@media (max-width: 639px) {
+  .fila-packs {
+    display: flex;
+    gap: 0.75rem;
+    margin-inline: -1.25rem;
+    padding: 0.25rem 1.25rem 0.75rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 1.25rem;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .fila-packs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .fila-packs > li {
+    /* 100vw − 1,25rem de margen − 0,75rem de espacio − 1,25rem asomando */
+    flex: 0 0 calc(100vw - 3.25rem);
+    max-width: 22rem;
+    scroll-snap-align: start;
+  }
+}
+
+/* Tablet y computador: las tarjetas aparecen escalonadas al entrar en
+   pantalla. El retraso de cada una lo pone Packs.tsx (120ms × posición).
+   En el celular no: las que están fuera de la fila no "entran" en pantalla
+   hasta que se deslizan, y quedarían invisibles. */
+@media (min-width: 640px) {
+  .revelar-tarjeta {
+    opacity: 0;
+    transform: translateY(18px);
+    transition:
+      opacity 450ms ease-out,
+      transform 450ms ease-out;
+  }
+
+  .revelar-tarjeta.visible {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ── Entrada del hero (docs/13 §4b) ────────────────────────────────────────
+   El producto sube 20px y aparece en ~600ms al cargar. Solo CSS: no depende
+   de que cargue JavaScript. */
+
+@keyframes subir-entrada {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.hero-entrada {
+  animation: subir-entrada 600ms ease-out both;
+}
+
+.hero-entrada-texto {
+  animation: subir-entrada 600ms ease-out 120ms both;
+}
+
+/* ── Marquesina de comunas (docs/13 §4b) ───────────────────────────────────
+   La cinta lleva el contenido dos veces y se mueve la mitad de su ancho: el
+   bucle no tiene salto. Lenta, se pausa con el mouse encima y queda quieta
+   con prefers-reduced-motion (ver más abajo). */
+
+@keyframes marquesina {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.marquesina-cinta {
+  animation: marquesina 45s linear infinite;
+}
+
+.marquesina:hover .marquesina-cinta {
+  animation-play-state: paused;
+}
+
 /* Respetar prefers-reduced-motion: se desactiva absolutamente todo. */
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -230,6 +326,17 @@ p {
 
   .card-elevable:hover {
     transform: none;
+  }
+
+  .revelar-tarjeta {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .hero-entrada,
+  .hero-entrada-texto,
+  .marquesina-cinta {
+    animation: none !important;
   }
 }
 

@@ -95,7 +95,7 @@ export function CardProducto({
   return (
     <article
       ref={cardRef}
-      className={`card-elevable flex flex-col overflow-hidden rounded-2xl border-2 bg-white ${
+      className={`card-elevable flex w-full flex-col overflow-hidden rounded-2xl border-2 bg-white ${
         esDorado
           ? 'card-elevable-dorada border-[var(--color-dorado)] sombra-block-dorada'
           : 'border-[var(--color-carbon)] sombra-block'
@@ -114,7 +114,7 @@ export function CardProducto({
         />
       </div>
 
-      <div className="flex flex-1 flex-col p-4 sm:p-5">
+      <div className="flex flex-1 flex-col p-4 sm:p-5 xl:p-4">
         {/* 2. Etiqueta. En grilla de varias columnas reserva su alto para que
                los nombres queden alineados entre cards. */}
         <div className="mb-2 flex sm:min-h-[1.375rem]">
@@ -141,13 +141,14 @@ export function CardProducto({
         {/* 5. Precio, y si ya alcanza el despacho gratis, dicho al lado */}
         {/* Alto mínimo igual en todas las cards, tenga o no la etiqueta, para
             que los botones queden alineados en la misma fila. */}
-        <div className="mt-auto flex min-h-[2.125rem] items-center gap-3 pt-4 box-content">
+        <div className="mt-auto flex min-h-[2.125rem] flex-wrap items-center gap-x-3 gap-y-1.5 pt-4 box-content">
           <p className="precio text-[1.75rem] leading-none font-extrabold text-[var(--color-carbon)]">
             {formatearPrecio(producto.precio)}
           </p>
           {incluyeDespacho && (
             // Partida en dos líneas cortas para que quepa al lado del precio
-            // incluso en las cards más angostas (dos columnas, en tablet).
+            // en las cards angostas (dos columnas, en tablet). En la fila de
+            // cinco (≥1280px) no cabe al lado y baja bajo el precio.
             <span className="max-w-[8.5rem] rounded-md border border-[var(--color-exito)] px-2 py-0.5 text-[10.5px] leading-[1.2] font-bold tracking-wider text-[var(--color-exito)] uppercase">
               Despacho gratis incluido
             </span>

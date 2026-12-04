@@ -3,7 +3,6 @@
 import Link from 'next/link'
 import { Logo } from '@/components/Logo'
 import { NEGOCIO } from '@/lib/negocio'
-import { COMUNAS } from '@/lib/logistica'
 import { GA_ID, META_PIXEL_ID } from '@/lib/sitio'
 
 /**
@@ -28,8 +27,7 @@ export function PieDePagina() {
               </p>
             </div>
             <p className="medida mt-4 text-sm leading-relaxed">
-              Tienda chilena de ajedrez. Tableros, piezas, relojes y accesorios, con entrega
-              personal en la zona oriente de Santiago.
+              Tienda chilena de ajedrez.
             </p>
           </div>
 
@@ -102,10 +100,7 @@ export function PieDePagina() {
         </div>
 
         <div className="mt-8 border-t border-[var(--color-borde-oscuro)] pt-5">
-          <p className="text-xs leading-relaxed text-[var(--color-crema)]/60">
-            Despachamos a {COMUNAS.join(' · ')}.
-          </p>
-          <p className="mt-2 text-xs text-[var(--color-crema)]/60">
+          <p className="text-xs text-[var(--color-crema)]/60">
             © {new Date().getFullYear()} {NEGOCIO.nombre}. Precios en pesos chilenos, IVA
             incluido.
           </p>

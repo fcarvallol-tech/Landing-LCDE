@@ -10,6 +10,13 @@
 
 export type Beneficio = {
   titulo: string
+  /** Titular corto, lo único visible junto con `linea` (docs/13 §1). */
+  corto: string
+  /**
+   * Una línea que resume el hallazgo SIN agregar nada que no diga `texto`.
+   * El párrafo completo y la fuente quedan detrás de "ver el estudio".
+   */
+  linea: string
   texto: string
   fuente: string
 }
@@ -18,6 +25,8 @@ export type Beneficio = {
 export const BENEFICIOS: Beneficio[] = [
   {
     titulo: 'Matemáticas y habilidades cognitivas',
+    corto: 'Matemáticas',
+    linea: 'Efectos pequeños pero reales.',
     texto:
       'Un metaanálisis de estudios sobre instrucción de ajedrez en escolares encontró efectos positivos —de magnitud pequeña a moderada— en habilidades matemáticas y cognitivas. Los propios autores advierten que el traspaso a otras áreas no es automático: el ajedrez ayuda, no hace magia.',
     fuente:
@@ -25,24 +34,32 @@ export const BENEFICIOS: Beneficio[] = [
   },
   {
     titulo: 'Envejecimiento del cerebro',
+    corto: 'Cerebro y vejez',
+    linea: 'Asociado a menor riesgo de demencia.',
     texto:
       'Un estudio de seguimiento a largo plazo publicado en el New England Journal of Medicine asoció la participación frecuente en actividades de ocio cognitivo —entre ellas los juegos de tablero— con un menor riesgo de demencia en adultos mayores.',
     fuente: 'Verghese et al., NEJM (2003), Bronx Aging Study.',
   },
   {
     titulo: 'Atención y TDAH',
+    corto: 'Atención y TDAH',
+    linea: 'Un estudio piloto, pequeño y exploratorio.',
     texto:
       'Un estudio piloto español con niños diagnosticados con TDAH observó una mejora en la puntuación de síntomas tras un programa de entrenamiento en ajedrez. Es un estudio pequeño y exploratorio, no una terapia establecida.',
     fuente: 'Blasco-Fontecilla et al., Revista de Psiquiatría y Salud Mental (2016).',
   },
   {
     titulo: 'El cerebro del jugador experto',
+    corto: 'Reconocer patrones',
+    linea: 'Jugar entrena justo esa capacidad.',
     texto:
       'Investigación publicada en Nature mostró que los jugadores expertos y los aficionados activan regiones cerebrales distintas frente a la misma posición: el experto reconoce patrones almacenados, el aficionado calcula desde cero. Jugar entrena precisamente esa capacidad de reconocer patrones.',
     fuente: 'Amidzic et al., Nature (2001).',
   },
   {
     titulo: 'Comprensión lectora',
+    corto: 'Comprensión lectora',
+    linea: 'Un indicio, no una prueba.',
     texto:
       'Un informe sobre programas de ajedrez en escuelas públicas de Nueva York reportó mejoras en comprensión lectora en los alumnos participantes. Es un informe educativo, no un ensayo clínico: tómalo como indicio, no como prueba.',
     fuente: 'Margulies, "The Effect of Chess on Reading Scores" (1991).',
@@ -53,39 +70,14 @@ export const BENEFICIOS: Beneficio[] = [
 export const CIERRE_BENEFICIOS =
   'La evidencia dice que el ajedrez ayuda, no que hace milagros. Lo que sí es seguro: es una hora de concentración real, sin pantalla, sentado frente a alguien que quieres.'
 
-export type DatoCurioso = {
-  titulo: string
-  texto: string
-}
-
-/** Hechos matemáticos verificables de docs/07 §B. */
-export const DATOS_CURIOSOS: DatoCurioso[] = [
-  {
-    titulo: '288 mil millones',
-    texto:
-      'Posiciones posibles después de solo cuatro jugadas de cada bando. En el cuarto movimiento la partida ya es única.',
-  },
-  {
-    titulo: '10¹²⁰',
-    texto:
-      'El número de Shannon estima ahí la complejidad del ajedrez: más partidas posibles que átomos en el universo observable.',
-  },
-  {
-    titulo: 'Dos jugadas',
-    texto:
-      'El mate más corto posible ocurre en dos jugadas. Se llama mate del loco, y perderlo una vez se recuerda para siempre.',
-  },
-  {
-    titulo: 'La dama',
-    texto:
-      'No siempre fue la pieza más poderosa: hasta el siglo XV se movía una sola casilla en diagonal. La versión moderna nació en la España de Isabel la Católica.',
-  },
-]
-
 export type Pregunta = { pregunta: string; respuesta: string }
 
-/** FAQ de docs/07 §E. Los hechos son intocables; la redacción es la de ahí. */
-export const PREGUNTAS: Pregunta[] = [
+/**
+ * FAQ completa de docs/07 §E. Los hechos son intocables; la redacción es la de
+ * ahí. La landing muestra solo un subconjunto (PREGUNTAS, abajo); /jugadores
+ * toma las prácticas.
+ */
+const TODAS_LAS_PREGUNTAS: Pregunta[] = [
   {
     pregunta: '¿A qué comunas llegan?',
     respuesta:
@@ -139,6 +131,26 @@ export const PREGUNTAS: Pregunta[] = [
   },
 ]
 
+/**
+ * Las 6 de la landing (docs/13 §1). Se van las que ya responde la sección de
+ * cobertura (comunas, costo, plazo, fuera de cobertura) y la del reloj por
+ * separado, que ya está a la vista como tarjeta con su precio (DECISIONES.md).
+ */
+const EN_LA_LANDING = [
+  '¿Cómo puedo pagar?',
+  'Mi hijo nunca ha jugado. ¿Sirve igual?',
+  'Yo tampoco sé jugar. ¿Es un problema?',
+  '¿Desde qué edad?',
+  '¿Hacen boleta?',
+  '¿Puedo pedirlo para regalo?',
+]
+
+export const PREGUNTAS: Pregunta[] = EN_LA_LANDING.map((texto) => {
+  const encontrada = TODAS_LAS_PREGUNTAS.find((p) => p.pregunta === texto)
+  if (!encontrada) throw new Error(`Falta la pregunta "${texto}" en contenido.ts`)
+  return encontrada
+})
+
 // ── /jugadores (docs/12-rediseno.md §7) ─────────────────────────────────────
 
 /**
@@ -173,5 +185,5 @@ export const PREGUNTAS_JUGADORES: Pregunta[] = [
     respuesta:
       'El tablero mide 50 × 50 cm, con casillas de 5,8 cm, y el rey mide 9,6 cm. La superficie es de goma tipo mousepad y las piezas son de plástico. El tablero se enrolla.',
   },
-  ...PREGUNTAS.filter((p) => PRACTICAS.has(p.pregunta)),
+  ...TODAS_LAS_PREGUNTAS.filter((p) => PRACTICAS.has(p.pregunta)),
 ]

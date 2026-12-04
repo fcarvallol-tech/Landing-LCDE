@@ -12,7 +12,7 @@ import { FranjaConfianza } from '@/components/secciones/FranjaConfianza'
 import { Beneficios } from '@/components/secciones/Beneficios'
 import { Packs } from '@/components/secciones/Packs'
 import { ComoFunciona } from '@/components/secciones/ComoFunciona'
-import { DatosCuriosos } from '@/components/secciones/DatosCuriosos'
+import { NotaDelDueno } from '@/components/secciones/NotaDelDueno'
 import { NoNecesitasSaber } from '@/components/secciones/NoNecesitasSaber'
 import { Cobertura } from '@/components/secciones/Cobertura'
 import { Preguntas } from '@/components/secciones/Preguntas'
@@ -26,8 +26,10 @@ import { Cierre } from '@/components/secciones/Cierre'
  * El stock se lee en el servidor y baja al cliente ya calculado. El navegador
  * nunca habla con Supabase.
  *
- * Orden (docs/12-rediseno.md §3): los packs van inmediatamente después del
- * hero, antes que los beneficios, para que asomen en la primera pantalla.
+ * Orden (docs/13 §5): los packs van inmediatamente después del hero, para
+ * que asomen en la primera pantalla. Fondos alternados entre crema y carbón
+ * para dar ritmo: el hero, "Por qué el ajedrez", "Cómo funciona", la
+ * marquesina de cobertura y el cierre van oscuros.
  */
 export async function Portada({ campana }: { campana: CampanaPortada }) {
   const stock = await obtenerEstadoProductos()
@@ -49,10 +51,10 @@ export async function Portada({ campana }: { campana: CampanaPortada }) {
         <Hero titular={TITULARES[campana]} />
         <Packs />
         <FranjaConfianza />
+        <NotaDelDueno />
         <Beneficios />
-        <ComoFunciona />
-        <DatosCuriosos />
         <NoNecesitasSaber />
+        <ComoFunciona />
         <Cobertura />
         <Preguntas />
         <Cierre />

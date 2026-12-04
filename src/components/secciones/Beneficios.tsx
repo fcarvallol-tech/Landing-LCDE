@@ -3,14 +3,14 @@ import { Dama } from '@/components/Piezas'
 import { Logo } from '@/components/Logo'
 
 /**
- * Por qué el ajedrez — la sección oscura (docs/03 y docs/07 §C.3).
+ * Por qué el ajedrez — sección oscura, colapsada (docs/13 §1).
  *
- * Es el único bloque a fondo carbón de toda la página. Ese contraste es lo que
- * evita que la landing se vea plana, y además marca que acá se está hablando
- * en serio.
+ * Cada beneficio muestra solo un titular corto y una línea. El párrafo
+ * completo y la fuente quedan detrás de "ver el estudio", con <details>
+ * nativo: accesible y navegable con teclado sin una línea de JavaScript.
+ * La fuente sigue ahí, a un toque: es lo que diferencia a esta marca.
  *
- * Cada afirmación lleva su fuente en letra pequeña. Incluirlas SUMA confianza
- * con papás informados: la ausencia de fuente es lo que huele a marketing.
+ * El cierre honesto queda siempre visible.
  */
 export function Beneficios() {
   return (
@@ -32,42 +32,52 @@ export function Beneficios() {
           <h2 className="text-[length:var(--text-h2)] text-[var(--color-crema)]">
             Lo que dice la evidencia. Y lo que no.
           </h2>
-          <p className="medida mt-4 text-lg leading-relaxed text-[var(--color-crema)]/80">
-            No vamos a decirte que el ajedrez sube el CI. Vamos a decirte lo que los
-            estudios encontraron de verdad, con el nombre de cada uno abajo, para que lo
-            revises si quieres.
-          </p>
         </div>
 
-        <ul className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-8 grid items-start gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {BENEFICIOS.map((beneficio, i) => (
             <li
               key={beneficio.titulo}
-              className={`revelar flex flex-col rounded-xl border border-[var(--color-borde-oscuro)] bg-white/[0.04] p-5 ${
-                i === 0 ? 'lg:col-span-2' : ''
-              }`}
+              className="revelar rounded-xl border border-[var(--color-borde-oscuro)] bg-white/[0.04]"
               style={{ transitionDelay: `${Math.min(i, 4) * 60}ms` }}
             >
-              <h3 className="text-[1.0625rem] leading-tight text-[var(--color-dorado)]">
-                {beneficio.titulo}
-              </h3>
-              <p className="medida mt-2.5 text-[0.9375rem] leading-relaxed text-[var(--color-crema)]/85">
-                {beneficio.texto}
-              </p>
-              <p className="mt-4 border-t border-[var(--color-borde-oscuro)] pt-3 text-xs leading-relaxed text-[var(--color-crema)]/45">
-                Fuente: {beneficio.fuente}
-              </p>
+              <details className="group p-5">
+                <summary className="cursor-pointer list-none marker:hidden [&::-webkit-details-marker]:hidden">
+                  <h3 className="text-[1.0625rem] leading-tight text-[var(--color-dorado)]">
+                    {beneficio.corto}
+                  </h3>
+                  <span className="mt-1.5 block text-[0.9375rem] leading-snug text-[var(--color-crema)]/85">
+                    {beneficio.linea}
+                  </span>
+                  <span className="mt-3 flex min-h-[32px] w-fit items-center gap-1.5 text-sm font-semibold text-[var(--color-crema)]/70 underline decoration-[var(--color-borde-oscuro)] underline-offset-4 group-hover:text-[var(--color-crema)]">
+                    <span className="group-open:hidden">Ver el estudio</span>
+                    <span className="hidden group-open:inline">Ocultar el estudio</span>
+                    <span
+                      aria-hidden="true"
+                      className="transition-transform duration-200 group-open:rotate-180"
+                    >
+                      ↓
+                    </span>
+                  </span>
+                </summary>
+                <p className="medida mt-3 text-[0.9375rem] leading-relaxed text-[var(--color-crema)]/85">
+                  {beneficio.texto}
+                </p>
+                <p className="mt-3 border-t border-[var(--color-borde-oscuro)] pt-3 text-xs leading-relaxed text-[var(--color-crema)]/55">
+                  Fuente: {beneficio.fuente}
+                </p>
+              </details>
             </li>
           ))}
-        </ul>
 
-        {/* El cierre honesto: es el que convierte, no las cifras. */}
-        <div className="revelar mt-10 flex items-start gap-5 rounded-xl border-l-4 border-[var(--color-dorado)] bg-white/[0.04] p-6">
-          <Dama className="hidden h-16 w-auto shrink-0 text-[var(--color-dorado)] sm:block" />
-          <p className="text-lg leading-relaxed text-balance text-[var(--color-crema)]">
-            {CIERRE_BENEFICIOS}
-          </p>
-        </div>
+          {/* El cierre honesto: es el que convierte, no las cifras. */}
+          <li className="revelar flex items-start gap-4 rounded-xl border-l-4 border-[var(--color-dorado)] bg-white/[0.04] p-5 sm:col-span-2 lg:col-span-1">
+            <Dama className="hidden h-12 w-auto shrink-0 text-[var(--color-dorado)] sm:block" />
+            <p className="leading-relaxed text-balance text-[var(--color-crema)]">
+              {CIERRE_BENEFICIOS}
+            </p>
+          </li>
+        </ul>
       </div>
     </section>
   )
