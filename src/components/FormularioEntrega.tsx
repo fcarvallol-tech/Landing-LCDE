@@ -42,6 +42,7 @@ export function FormularioEntrega({
   onVolver,
   alIniciarPago,
   mostrarTotal = false,
+  regalo,
 }: {
   /** Qué se compra. Solo `id` y `cantidad` viajan al servidor. */
   lineas: Lineas
@@ -53,6 +54,12 @@ export function FormularioEntrega({
   alIniciarPago?: () => void
   /** Muestra el total a pagar sobre el botón (en el carrito ya está al pie). */
   mostrarTotal?: boolean
+  /**
+   * Si la pantalla muestra la opción de regalo fuera del formulario (la ficha
+   * de producto, docs/13 §2), la pasa acá y el formulario no dibuja la suya.
+   * Lo que viaja al servidor es lo mismo: `esRegalo` y `mensajeRegalo`.
+   */
+  regalo?: { esRegalo: boolean; mensaje: string }
 }) {
   const idBase = useId()
 
@@ -171,8 +178,14 @@ export function FormularioEntrega({
         referencia: String(datos.get('referencia') ?? ''),
         horarioPreferido: (String(datos.get('horarioPreferido') ?? '') ||
           null) as string | null,
-        esRegalo,
-        mensajeRegalo: esRegalo ? String(datos.get('mensajeRegalo') ?? '') : '',
+        esRegalo: regalo ? regalo.esRegalo : esRegalo,
+        mensajeRegalo: regalo
+          ? regalo.esRegalo
+            ? regalo.mensaje
+            : ''
+          : esRegalo
+            ? String(datos.get('mensajeRegalo') ?? '')
+            : '',
       },
       consentimientos: {
         terminos: datos.get('terminos') === 'on',
@@ -442,6 +455,7 @@ export function FormularioEntrega({
         </div>
       </fieldset>
 
+      {!regalo && (
       <div className="rounded-xl border border-[var(--color-beige-borde)] bg-[var(--color-beige)] p-3">
         <label className="flex cursor-pointer items-start gap-2.5 text-sm font-medium">
           <input
@@ -470,6 +484,7 @@ export function FormularioEntrega({
           </div>
         )}
       </div>
+      )}
 
       <div className="flex flex-col gap-3 border-t border-[var(--color-beige-borde)] pt-4">
         <div>

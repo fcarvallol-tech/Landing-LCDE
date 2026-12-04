@@ -18,6 +18,7 @@ import { PanelCarrito } from '@/components/PanelCarrito'
 import { BarraCompraMovil } from '@/components/BarraCompraMovil'
 import { PieDePagina } from '@/components/PieDePagina'
 import { Rey } from '@/components/Piezas'
+import { FichaMedidas } from '@/components/FichaMedidas'
 import { TableroIlustrado } from '@/components/secciones/Hero'
 import { Packs } from '@/components/secciones/Packs'
 import { FranjaConfianza } from '@/components/secciones/FranjaConfianza'
@@ -106,18 +107,7 @@ export default async function PaginaJugadores() {
               </p>
 
               {/* Las medidas, de entrada y con números. */}
-              <dl className="mt-5 grid max-w-xl grid-cols-2 gap-px overflow-hidden rounded-xl border-2 border-[var(--color-carbon)] bg-[var(--color-carbon)] sm:grid-cols-4">
-                {MEDIDAS.map((m) => (
-                  <div key={m.valor} className="flex flex-col bg-[var(--color-crema)] px-3 py-2.5">
-                    <dt className="order-2 text-xs leading-snug text-[var(--color-gris)]">
-                      {m.detalle}
-                    </dt>
-                    <dd className="numeros font-[family-name:var(--font-display)] text-[1.0625rem] leading-tight text-[var(--color-carbon)]">
-                      {m.valor}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
+              <FichaMedidas className="mt-5 max-w-xl" />
 
               <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
                 <a href="#packs" className="btn btn-primario text-base">

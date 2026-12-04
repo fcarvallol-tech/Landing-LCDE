@@ -10,13 +10,21 @@ import { useCarrito, type Lineas } from '@/components/CarritoProvider'
 import { BarraEnvioGratis } from '@/components/BarraEnvioGratis'
 import { FormularioEntrega } from '@/components/FormularioEntrega'
 import { FotoProducto } from '@/components/FotoProducto'
+import { GaleriaProducto } from '@/components/GaleriaProducto'
+import { FichaMedidas } from '@/components/FichaMedidas'
+import { calcularEnvio } from '@/lib/precios'
 
 /**
- * Pantalla de compra directa (docs/12-rediseno.md §4).
+ * Ficha de producto + compra (docs/12-rediseno.md §4 y docs/13 §2).
  *
- * Se llega desde el botón "Lo quiero" de una tarjeta, con ese pack ya elegido.
- * Todo en una pantalla: qué llevas, el empujón hacia el despacho gratis y el
- * formulario de entrega. Un solo scroll entre el deseo y el pago.
+ * Se llega desde el botón "Lo quiero" de una tarjeta, o directo desde un
+ * anuncio. Un solo scroll, de arriba abajo:
+ *   1. Galería con todas las fotos del pack.
+ *   2. Nombre, precio y qué trae, en lista.
+ *   3. Ficha de medidas (la misma de /jugadores). El reloj solo no la lleva.
+ *   4. "¿Es para regalo?", a la vista y no escondido dentro del formulario.
+ *   5. Lo que llevas, la barra hacia el despacho gratis y "súmale el reloj".
+ *   6. El formulario de entrega y pago, con su lógica intacta.
  *
  * Es independiente del carrito: lo que se elige acá no se mezcla con lo que
  * la persona haya ido juntando en el carrito, ni lo borra.
@@ -27,6 +35,8 @@ import { FotoProducto } from '@/components/FotoProducto'
 export function PantallaCompra({ id }: { id: IdProducto }) {
   const { stock } = useCarrito()
   const [lineas, setLineas] = useState<Lineas>({ [id]: 1 })
+  const [esRegalo, setEsRegalo] = useState(false)
+  const [mensajeRegalo, setMensajeRegalo] = useState('')
 
   const items = (Object.entries(lineas) as [IdProducto, number][])
     .filter(([, n]) => n > 0)
@@ -73,6 +83,15 @@ export function PantallaCompra({ id }: { id: IdProducto }) {
     })
   }
 
+  const textoEtiqueta =
+    principal.etiqueta === 'mas-elegido'
+      ? 'Más elegido'
+      : principal.etiqueta === 'tope-de-gama'
+        ? 'El más completo'
+        : null
+  const incluyeDespacho = calcularEnvio(principal.precio) === 0
+  const traeTablero = id !== 'reloj'
+
   return (
     <div className="contenedor pt-4 pb-14 lg:pt-8">
       <Link
@@ -82,12 +101,121 @@ export function PantallaCompra({ id }: { id: IdProducto }) {
         ← Ver los otros packs
       </Link>
 
-      <div className="mt-2 grid items-start gap-8 lg:mt-3 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-12">
+      {/* ── 1 a 4: la ficha ───────────────────────────────────────────── */}
+      <div className="mt-2 grid items-start gap-8 lg:mt-3 lg:grid-cols-2 lg:gap-12">
+        <div className="lg:sticky lg:top-24">
+          <GaleriaProducto producto={principal} />
+        </div>
+
+        <div>
+          {textoEtiqueta && (
+            <p className="mb-2">
+              <span
+                className={`inline-block rounded-md px-2 py-0.5 text-[11px] font-bold tracking-wider uppercase ${
+                  principal.etiqueta === 'tope-de-gama'
+                    ? 'bg-[var(--color-dorado)] text-[var(--color-carbon)]'
+                    : 'bg-[var(--color-terracota)] text-[var(--color-crema)]'
+                }`}
+              >
+                {textoEtiqueta}
+              </span>
+            </p>
+          )}
+          <h1 className="text-[length:var(--text-h2)]">{principal.nombre}</h1>
+
+          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+            <p className="precio text-[2rem] leading-none font-extrabold text-[var(--color-carbon)]">
+              {formatearPrecio(principal.precio)}
+            </p>
+            {incluyeDespacho ? (
+              <span className="rounded-md border border-[var(--color-exito)] px-2 py-0.5 text-[11px] font-bold tracking-wider text-[var(--color-exito)] uppercase">
+                Despacho gratis incluido
+              </span>
+            ) : (
+              <span className="text-sm text-[var(--color-gris)]">IVA incluido</span>
+            )}
+          </div>
+
+          <p className="medida mt-4 text-lg leading-relaxed">{principal.resumen}</p>
+
+          <h2 className="mt-7 text-[1.0625rem]">Qué trae</h2>
+          <ul className="mt-3 flex flex-col gap-2">
+            {principal.contenido.map((cosa) => (
+              <li key={cosa} className="flex items-center gap-2.5">
+                <span
+                  className="grid size-5 shrink-0 place-items-center rounded-full bg-[var(--color-carbon)] text-[11px] text-[var(--color-crema)]"
+                  aria-hidden="true"
+                >
+                  ✓
+                </span>
+                {cosa}
+              </li>
+            ))}
+          </ul>
+          <p className="mt-2 text-sm text-[var(--color-gris)]">
+            Recomendado desde los {principal.edadMin} años.
+          </p>
+
+          {traeTablero && (
+            <>
+              <h2 className="mt-7 text-[1.0625rem]">Medidas</h2>
+              <FichaMedidas className="mt-3" />
+            </>
+          )}
+
+          {/* ── ¿Es para regalo? ─ a la vista, no dentro del formulario. */}
+          <div className="mt-7 rounded-xl border-2 border-dashed border-[var(--color-terracota)] bg-[var(--color-beige)] p-4">
+            <label className="flex cursor-pointer items-start gap-3">
+              <input
+                type="checkbox"
+                checked={esRegalo}
+                onChange={(e) => setEsRegalo(e.target.checked)}
+                className="mt-1 size-5 shrink-0 accent-[var(--color-terracota)]"
+              />
+              <span>
+                <span className="block font-[family-name:var(--font-display)] text-[1.0625rem] text-[var(--color-carbon)]">
+                  ¿Es para regalo?
+                </span>
+                <span className="block text-sm text-[var(--color-marron)]">
+                  Márcalo y escribe el mensaje para la tarjeta.
+                </span>
+              </span>
+            </label>
+
+            {esRegalo && (
+              <div className="mt-3">
+                <label className="etiqueta" htmlFor="mensaje-regalo">
+                  Mensaje para la tarjeta{' '}
+                  <span className="font-normal text-[var(--color-gris)]">(opcional)</span>
+                </label>
+                <textarea
+                  id="mensaje-regalo"
+                  value={mensajeRegalo}
+                  onChange={(e) => setMensajeRegalo(e.target.value)}
+                  className="campo min-h-[80px] resize-y"
+                  maxLength={200}
+                  placeholder="Escribe aquí lo que quieres que diga la tarjeta."
+                />
+              </div>
+            )}
+          </div>
+
+          <a href="#pedido" className="btn btn-primario mt-6 w-full text-base sm:w-auto">
+            Continuar con la compra
+          </a>
+        </div>
+      </div>
+
+      {/* ── 5 y 6: lo que llevas y dónde te lo llevamos ────────────────── */}
+      <div
+        id="pedido"
+        className="mt-12 grid items-start gap-8 border-t-2 border-[var(--color-carbon)] pt-10 lg:mt-16 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-12"
+      >
         {/* ── Lo que llevas ──────────────────────────────────────────────── */}
         <section aria-labelledby="titulo-pedido" className="lg:sticky lg:top-24">
-          <h1 id="titulo-pedido" className="text-[length:var(--text-h3)]">
+          <h2 id="titulo-pedido" className="text-[length:var(--text-h3)]">
             Tu pedido
-          </h1>
+          </h2>
 
           <ul className="mt-4 flex flex-col gap-3">
             {totales.lineas.map((linea) => {
@@ -190,7 +318,20 @@ export function PantallaCompra({ id }: { id: IdProducto }) {
           <p className="mt-1 mb-5 text-sm text-[var(--color-gris)]">
             Te escribimos por WhatsApp dentro de 24 horas para coordinar día y hora.
           </p>
-          <FormularioEntrega lineas={lineas} totales={totales} mostrarTotal />
+          <FormularioEntrega
+            lineas={lineas}
+            totales={totales}
+            mostrarTotal
+            regalo={{ esRegalo, mensaje: mensajeRegalo }}
+          />
+          {esRegalo && (
+            <p className="mt-3 text-center text-xs text-[var(--color-gris)]">
+              Va marcado como regalo.{' '}
+              <a href="#mensaje-regalo" className="underline underline-offset-2">
+                Cambiar
+              </a>
+            </p>
+          )}
         </section>
       </div>
     </div>
