@@ -214,3 +214,116 @@ Ninguna contradice `docs/`; donde hubo ambigüedad, elegí la opción razonable 
   oficial.
 - **`public/Logo_opcion_1.PNG` y `Logo_opcion_2.PNG` no se versionaron.** Son copias idénticas
   de `logo.png` y `logo-oscuro.png`, y todo lo que está en `public/` se publica.
+
+## Menos texto, más producto (diciembre de 2026, `docs/13-menos-texto-mas-producto.md`)
+
+### Recorte de la landing
+
+- **De 1.145 a ~555 palabras visibles** (520 dentro del contenido; el resto son la barra de anuncio, el encabezado y el pie) (medido con el texto que de verdad se ve en pantalla,
+  sin contar el panel del carrito cerrado ni la segunda copia de la marquesina). El objetivo de
+  `docs/13` era ~500; lo que queda por sobre eso son las cinco tarjetas de producto (~110
+  palabras: nombre, qué trae, edad, precio, botones) y el plazo de despacho, que se dejó con la
+  redacción literal de `docs/04`. Recortar más ahí costaba información, no relleno.
+- **FAQ de 11 a 6.** `docs/13` lista siete que se quedan; para llegar a seis se fue también
+  "¿Puedo comprar el reloj por separado?": el reloj ya está a la vista como tarjeta, con su
+  precio. La lista completa de `docs/07 §E` sigue en `contenido.ts` (`/jugadores` toma de
+  ahí sus preguntas prácticas, sin cambios). El JSON-LD de FAQ usa las mismas 6 que se ven.
+- **Beneficios: titular corto + una línea**, y el párrafo y la fuente detrás de "Ver el estudio"
+  (`<details>` nativo). Las líneas cortas no agregan nada que no diga el párrafo de `docs/07`:
+  "Efectos pequeños pero reales", "Asociado a menor riesgo de demencia", "Un estudio piloto,
+  pequeño y exploratorio", "Jugar entrena justo esa capacidad", "Un indicio, no una prueba".
+  Se quitó el párrafo de introducción; el cierre honesto queda siempre visible.
+- **Despacho y cobertura: dos lugares.** La barra de anuncio y la sección de cobertura. Se
+  eliminaron la franja bajo los packs, el precio en la franja de confianza, las cuatro preguntas
+  del FAQ, la frase "Los entregamos personalmente…" del hero y **también la lista de comunas del
+  pie de página**, que era un sexto lugar que `docs/13` no contaba.
+- **Franja de confianza sin despacho:** entrega en persona, Mercado Pago, WhatsApp y boleta por
+  correo (dato de la FAQ de `docs/07`).
+- **El cierre perdió su fila de contactos** (Instagram, correo, WhatsApp): están en el pie,
+  justo debajo, y el Instagram además en la nota del dueño. Se mantiene el botón de WhatsApp.
+- **`DatosCuriosos.tsx` y `DATOS_CURIOSOS` se borraron.** El texto sigue en `docs/07 §B`.
+
+### Nota del dueño (en vez de testimonios)
+
+- **No hay sección de testimonios, ni citas de ejemplo, ni nombres inventados.** En su lugar,
+  dos líneas en primera persona firmadas "Felipe, La Casa del Estratega": que él arma cada pack
+  y que la entrega la hace él, en persona (ambas cosas las afirma `docs/13 §4`), con un
+  "escríbeme" que abre WhatsApp. Debajo, un botón al Instagram real con el handle visible.
+- **Va con el logo, no con una foto de Felipe**: no hay foto suya en el repositorio y no se
+  inventa una. Si la manda, va en `NotaDelDueno.tsx`.
+
+### Dirección visual y movimiento
+
+- **Ritmo de fondos:** hero (carbón) → packs (crema) → confianza (beige) → nota (crema) →
+  beneficios (carbón) → no necesitas saber (beige) → cómo funciona (carbón) → marquesina
+  (terracota) → cobertura (crema) → preguntas (beige) → cierre y pie (carbón).
+- **La marquesina es terracota, no carbón:** va justo después de "Cómo funciona", que es
+  oscuro, y dos bandas carbón seguidas se fundían en una sola.
+- **Hero oscuro:** en el computador `hero.jpg` es el fondo de toda la sección (el producto
+  queda a la derecha y ocupa ~52% del ancho; el texto a la izquierda sobre el carbón liso de la
+  foto). Alto: `clamp(26rem, 36vw, 40rem)` o lo que pida el texto. El destacado del titular
+  pasa de terracota a dorado (terracota sobre carbón no llega a buen contraste) y el botón
+  principal usa la variante clara `btn-sobre-oscuro`, la misma del cierre.
+- **En el celular la franja mantiene exactamente su alto calibrado** y solo cambia el encuadre:
+  la foto se agranda hasta que el producto llena el alto y queda centrado. Los dos números
+  (`198%` y `72%`) dependen de dónde está el producto en `hero.jpg` y están comentados en
+  `Hero.tsx`. Si la foto nueva (piezas paradas, `docs/13 §7`) tiene otro encuadre, hay que
+  revisarlos.
+- **Entre 1024 y 1279px el titular del hero baja a 2,625rem.** Con la foto de fondo, la
+  columna de texto es angosta y el titular se partía en cinco líneas: en 1024×768 las tarjetas
+  asomaban solo 11px. Ahora asoman 143px.
+- **Entrada del hero en CSS puro** (`@keyframes`): la foto sube 20px en 600ms y el texto la
+  sigue 120ms después. No depende de que cargue JavaScript.
+- **Marquesina:** 45 segundos por vuelta, se pausa con el mouse, quieta con movimiento reducido.
+  Es `aria-hidden`: la lista accesible es la de las comunas fijas, justo debajo.
+
+### Grilla de productos
+
+- **Celular (bajo 640px): fila deslizable** con scroll-snap nativo, tarjeta = ancho de pantalla
+  − 52px, así la siguiente asoma 20px. Sin flechas, sin puntos, sin avance automático.
+- **Tablet: grilla de dos columnas, como antes.** `docs/13` habla de celular y computador; en
+  tablet caben dos tarjetas cómodas y la fila deslizable escondía productos sin necesidad.
+- **Computador: tres columnas entre 1024 y 1279px, cinco en una fila desde 1280px.** "Las cinco
+  visibles a la vez" se cumple literal en pantallas anchas. En la fila de cinco la etiqueta
+  "Despacho gratis incluido" no cabe junto al precio y baja debajo de él.
+- **Escalonado de 120ms solo desde 640px.** En el celular las tarjetas fuera de la fila no
+  "entran" en pantalla hasta deslizarlas y habrían quedado invisibles.
+- **Se corrigió un error que ya existía:** `RevelarAlEntrar` vive en el layout y corría una sola
+  vez. Al volver de `/comprar` a la portada con un `<Link>`, las secciones nuevas quedaban sin
+  observar y por lo tanto invisibles. Ahora se vuelve a correr en cada cambio de ruta.
+
+### Ficha de producto (`/comprar/[id]`)
+
+- **Orden:** galería → etiqueta, nombre, precio → resumen → qué trae (lista) → edad → medidas →
+  "¿Es para regalo?" → botón "Continuar con la compra" (baja al pedido) → tu pedido, barra de
+  despacho gratis y "súmale el reloj" → formulario. El formulario ya no queda a la vista sin
+  scroll como pedía `docs/12 §4`: `docs/13 §2` manda y pone la ficha antes.
+- **Galería:** con 0 fotos, la ilustración; con 1, solo la foto (sin controles); con varias,
+  fila con scroll-snap, contador "2 / 3" siempre visible, puntos en el celular y miniaturas
+  desde 640px. **Sin flechas**: los puntos y las miniaturas ya llevan a cualquier foto de un
+  toque, y así nunca hay una flecha muerta en la primera o la última.
+- **Las medidas no se muestran en la ficha del reloj solo:** son las del tablero y las piezas.
+  El componente es el mismo del hero de `/jugadores` (`FichaMedidas.tsx`).
+- **El GM muestra la etiqueta "El más completo"** en la ficha (en la tarjeta solo tiene el borde
+  dorado). Es literal: es el único pack que trae todo.
+- **Regalo:** el bloque vive en la ficha y le pasa el estado al formulario por una prop nueva
+  (`regalo`). Lo que viaja al servidor es idéntico (`esRegalo`, `mensajeRegalo`, máx. 200
+  caracteres, el mismo límite de `validacion.ts`). En el carrito el formulario sigue mostrando
+  su propia casilla. En la ficha, el ejemplo del mensaje es un texto neutro, sin nombre propio.
+- **Metadatos propios por pack:** `<title>` "Pack CM · Candidato a Maestro · $29.990",
+  descripción con qué trae, precio, resumen, entrega y despacho, canonical, y una imagen para
+  compartir por pack generada en el build (`/og/[id]`: la foto del pack sobre carbón con el
+  brillo terracota, nombre y precio del catálogo).
+- **Las fichas ahora se indexan** (antes `noindex` y bloqueadas en `robots.txt`): pasan a ser la
+  página de cada pack y el destino de los anuncios. Están en el sitemap.
+- **Las fotos en ángulo para la ficha (`docs/13 §7`) todavía no existen.** Cuando Felipe deje
+  `cm-2.png`, `cm-3.png`, etc., la galería las toma solas; el orden lo da el número. Para que la
+  foto en ángulo vaya primero, hay que nombrarla `cm.png` y pasar la cenital a `cm-2.png` — pero
+  ojo, la tarjeta de la grilla usa siempre la primera, y la grilla debe seguir cenital.
+  **Pendiente de decidir con Felipe** cuando existan esas fotos (se puede separar con un nombre
+  tipo `cm-angulo.png` sin tocar la grilla).
+
+### `public/hero.jpg` y `public/og.jpg`
+
+- Llegaron modificados al repositorio antes de esta ronda (son la foto oscura de `docs/13 §7`)
+  y se versionaron junto con estos cambios.

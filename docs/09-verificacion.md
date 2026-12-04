@@ -408,3 +408,49 @@ ve la foto y asoman las tarjetas.
 **No verificado:** `prefers-reduced-data` (el navegador de pruebas no lo puede simular y casi
 ningún navegador lo soporta hoy). Tampoco se probó en un iPhone real: Safari muestra y esconde
 sus barras, y conviene confirmar en el teléfono que la franja aparece cuando hay espacio.
+
+## Menos texto, más producto — 4 de diciembre de 2026
+
+Con el hero oscuro (`docs/13`) se volvió a medir el borde superior de la primera tarjeta. La
+regla de la franja no cambió (sigue en 830 px de alto); lo que cambió es lo que hay alrededor:
+el hero perdió una frase, los packs ganaron 16 px de aire arriba (antes el hero crema seguía
+de largo hacia los packs; ahora hay un corte de fondo).
+
+**Con la franja forzada**, el peor caso es 774 px (430 de ancho; antes 784). Con 830 quedan al
+menos 56 px de tarjeta a la vista cada vez que la franja aparece.
+
+| Ventana | Con la franja forzada | Regla real: franja | Tarjeta | ¿Descarga la foto? |
+|---|---|---|---|---|
+| 375 × 667 | 744 (no asoma) | oculta | 574 ✓ | no |
+| 390 × 664 | 752 (no asoma) | oculta | 576 ✓ | no |
+| 360 × 800 | 736 | oculta | 572 ✓ | no |
+| 390 × 800 | 752 | oculta | 576 ✓ | no |
+| 375 × 812 | 744 | oculta | 574 ✓ | no |
+| 390 × 844 | 752 | visible | 752 ✓ | sí |
+| 414 × 896 | 765 | visible | 765 ✓ | sí |
+| 430 × 932 | 774 | visible | 774 ✓ | sí |
+| 768 × 1024 | 765 | visible | 765 ✓ | sí |
+| 820 × 1180 | 747 | visible | 747 ✓ | sí |
+| 1024 × 768 (desktop) | — | fondo del hero | 625 ✓ | sí |
+| 1152 × 720 (desktop) | — | fondo del hero | 590 ✓ | sí |
+| 1280 × 720 (desktop) | — | fondo del hero | 657 ✓ | sí |
+| 1366 × 768 (desktop) | — | fondo del hero | 685 ✓ | sí |
+| 1440 × 900 (desktop) | — | fondo del hero | 694 ✓ | sí |
+| 1920 × 1080 (desktop) | — | fondo del hero | 815 ✓ | sí |
+
+**También verificado (Chromium de Playwright, celular 390 × 844 con toque y computador):**
+
+- Palabras visibles en la portada: 1.145 antes, ~555 después (520 en el contenido principal).
+- Fila de packs en el celular: cinco tarjetas de 338 px, la siguiente asoma 20 px, el snap deja
+  cada tarjeta alineada al margen y la página no se desborda a lo ancho.
+- Escalonado en el computador: las tarjetas aparecen con 120 ms de diferencia al entrar.
+- `prefers-reduced-motion: reduce`: sin entrada del hero, marquesina quieta, tarjetas visibles
+  de inmediato. Sin esa preferencia, la marquesina se pausa con el mouse encima.
+- Ficha `/comprar/cm` con tres fotos (copiadas a mano para la prueba y borradas después):
+  puntos, contador y deslizamiento sincronizados. Con una foto, sin controles.
+- Regalo marcado en la ficha: el cuerpo que va a `/api/checkout` lleva `esRegalo: true` y el
+  mensaje (la llamada se interceptó en la prueba: no se creó ningún pago).
+- `<title>`, descripción, canonical e imagen para compartir propios en cada ficha; `/og/cm`
+  responde una imagen de 1200 × 630.
+
+**No verificado:** un iPhone o Android real (deslizar con el dedo de verdad, Safari y sus barras).
