@@ -234,3 +234,46 @@ En su lugar:
 
 ### Testimonios
 No existen y no se construye la seccion. Ver seccion 4.
+
+---
+
+## 8. Hero a sangre, con el encabezado flotando encima
+
+Referencia: motex.ai. Ahi la barra superior no se lee como barra: el logo y los enlaces
+flotan sobre la imagen, que llega hasta el borde superior de la pantalla y se funde con el
+fondo. No hay linea divisoria ni cambio de color entre encabezado y hero.
+
+### Que cambia
+
+1. **El bloque oscuro sube hasta el borde.** La barra de anuncio, el encabezado y el hero
+   dejan de ser tres franjas con bordes y pasan a ser **un solo campo oscuro continuo**.
+   Se elimina la linea divisoria bajo el encabezado y el cambio de fondo entre ellos.
+2. **El encabezado va transparente sobre el hero**, en posicion absoluta, sin fondo propio.
+3. **Degradado de legibilidad**: un gradiente de carbon opaco a transparente en los primeros
+   ~160px, para que el logo y los enlaces se lean sin importar que haya detras en la foto.
+4. **El logo pasa a `public/logo-oscuro.png`** (yelmo crema sobre circulo cafe) mientras el
+   encabezado esta sobre el campo oscuro. Los enlaces y los iconos, en crema.
+5. **Al hacer scroll**, el encabezado se vuelve solido (carbon, con algo de desenfoque de
+   fondo) a partir de unos 80px, porque mas abajo hay secciones crema y el texto crema
+   dejaria de leerse. Transicion suave. En ese estado vuelve a ser el encabezado de hoy.
+6. **La barra de anuncio** se mantiene —el mensaje de despacho vale— pero sin borde ni
+   cambio de tono: queda integrada dentro del mismo campo oscuro.
+7. **El hero crece**, pero con un limite: ver la restriccion de abajo.
+
+### La restriccion que no se negocia
+
+Sigue vigente la regla de `docs/12` §3 y `docs/09`: **el borde superior de la primera
+tarjeta de producto tiene que asomar sin hacer scroll**, en las 16 medidas de la tabla.
+
+Fusionar los tres bloques en uno *libera* altura (desaparecen bordes y separaciones), asi
+que la presencia se gana del tratamiento a sangre, no de estirar el hero. Si al crecer el
+hero alguna medida deja de cumplir la regla, **gana la regla**: se reduce el hero hasta que
+vuelva a cumplirse, y se vuelve a medir la tabla completa.
+
+### Accesibilidad
+
+- Contraste minimo AA entre los enlaces del encabezado y lo que quede detras, en los dos
+  estados (transparente y solido). Medirlo, no estimarlo.
+- Foco visible en los enlaces del encabezado sobre fondo oscuro.
+- La transicion del encabezado respeta `prefers-reduced-motion: reduce` (cambia de estado
+  sin animar).
