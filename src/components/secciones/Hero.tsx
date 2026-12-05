@@ -39,38 +39,34 @@ export const ALTO_MINIMO_FRANJA = 830
 /** Desde este ancho la foto va en la columna derecha (el `lg` de Tailwind). */
 const ANCHO_ESCRITORIO = 1024
 
-/**
- * Encuadre de la franja del celular: en vez de mostrar la foto entera (el
- * producto quedaría chico, a la derecha), se agranda hasta que el producto
- * llena el alto de la franja y se centra en él. El alto de la franja no
- * cambia: sigue siendo el calibrado en docs/09.
- *
- * ⚠ Los números dependen de dónde está el producto dentro de public/hero.jpg
- * (2000×1250): ocupa del 25% al 75% del alto, con su centro al 72% del ancho.
- * 198% = 100 / 50,4 (el producto mide el 50,4% del alto de la foto). Si se
- * reemplaza la foto por una con otro encuadre, revisar estos dos números.
- */
-const ENCUADRE_FRANJA =
-  'max-lg:!top-1/2 max-lg:!left-1/2 max-lg:!h-[198%] max-lg:!w-auto max-lg:!max-w-none max-lg:-translate-x-[72%] max-lg:-translate-y-1/2 max-lg:[mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]'
-
 /** GIF transparente de 1×1: lo que "descarga" el navegador cuando no hay franja. */
 const PIXEL_VACIO = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'
 export function Hero({ titular }: { titular: Titular }) {
   return (
     <section
       id="inicio"
-      className="grano relative overflow-hidden bg-[var(--color-carbon)] text-[var(--color-crema)] lg:flex lg:min-h-[clamp(26rem,36vw,40rem)] lg:items-center"
+      className="grano relative overflow-hidden bg-[var(--color-carbon)] pt-14 text-[var(--color-crema)] md:pt-16 lg:flex lg:min-h-[calc(clamp(26rem,36vw,40rem)+4rem)] lg:items-center"
     >
       {/*
+        Degradado de legibilidad (docs/13 §8): carbón opaco arriba, nada a los
+        160px. Pase lo que pase en la foto, el logo y los enlaces del
+        encabezado, que flota encima sin fondo propio, se leen.
+      */}
+      <div className="hero-degradado pointer-events-none absolute inset-x-0 top-0 z-[1] h-40" aria-hidden="true" />
+      {/*
         Una sola imagen para los dos tamaños, así no se descarga dos veces.
-        Computador: ocupa toda la sección, de fondo; el producto queda a la
-        derecha (~52% del ancho) y el texto a la izquierda, sobre el carbón
-        liso de la foto. Celular y tablet: franja baja arriba del titular,
-        solo si hay altura (clase .hero-franja, docs/09). La franja conserva
-        exactamente el alto calibrado; lo único que cambia es el encuadre.
+        La sección empieza justo bajo la barra de anuncio y el encabezado
+        flota encima (docs/13 §8): por eso el pt-14/md:pt-16, que es su alto.
+        Computador: la foto ocupa toda la sección, de fondo, también por
+        debajo del encabezado; el producto queda a la derecha (~52% del
+        ancho) y el texto a la izquierda. Celular y tablet: franja a sangre
+        arriba del titular que sube por debajo del encabezado (margen
+        negativo), solo si hay altura (clase .hero-franja, docs/09). El
+        producto ocupa exactamente la franja calibrada; lo que se agrega
+        arriba es el espacio que antes ocupaba el encabezado.
       */}
       {FOTO_HERO && (
-        <div className="hero-franja hero-entrada relative mx-5 mt-5 h-[clamp(7.5rem,40vw,11rem)] overflow-hidden rounded-xl border-2 border-[var(--color-borde-oscuro)] sm:mt-8 md:mx-8 lg:absolute lg:inset-0 lg:m-0 lg:h-auto lg:rounded-none lg:border-0">
+        <div className="hero-franja hero-entrada relative -mt-14 overflow-hidden md:-mt-16 lg:absolute lg:inset-0 lg:m-0">
           <FotoHero src={FOTO_HERO} />
         </div>
       )}
@@ -178,7 +174,7 @@ function FotoHero({ src }: { src: string }) {
       <source media={`${movil} and (max-height: ${ALTO_MINIMO_FRANJA - 1}px)`} srcSet={PIXEL_VACIO} />
       <source media={`${movil} and (prefers-reduced-data: reduce)`} srcSet={PIXEL_VACIO} />
       {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text */}
-      <img {...props} className={`object-cover lg:object-right ${ENCUADRE_FRANJA}`} />
+      <img {...props} className="object-cover lg:object-right" />
     </picture>
   )
 }

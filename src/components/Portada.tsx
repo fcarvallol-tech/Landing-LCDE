@@ -38,8 +38,9 @@ export async function Portada({ campana }: { campana: CampanaPortada }) {
     <CarritoProvider stock={stock}>
       <DatosEstructurados stock={stock} />
 
-      <BarraAnuncio />
+      <BarraAnuncio integrada />
       <Encabezado
+        sobreOscuro
         inicio="#inicio"
         enlaces={[
           { href: '#packs', texto: 'Los packs' },

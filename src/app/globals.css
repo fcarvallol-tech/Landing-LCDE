@@ -359,6 +359,58 @@ p {
   }
 }
 
+/* La franja va a sangre y sube por debajo del encabezado (docs/13 §8).
+   Su alto = la franja calibrada (--franja-foto, donde va el producto) + lo
+   que ocupaban el encabezado y el aire de arriba (--franja-arriba). Así la
+   primera tarjeta queda donde mismo que cuando la franja era una caja aparte.
+   El producto se centra en la parte calibrada: la foto se escala a 1,8 veces
+   ese alto (el producto mide el 50,4% del alto de hero.jpg, así ocupa ~91%)
+   y se corre a la izquierda hasta su centro, que está al 72% del ancho.
+   ⚠ 1,8 y 72% dependen del encuadre de public/hero.jpg. */
+@media (max-width: 1023px) {
+  .hero-franja {
+    --franja-foto: clamp(7.5rem, 40vw, 11rem);
+    --franja-arriba: 4.75rem; /* encabezado 3,5rem + aire 1,25rem */
+    height: calc(var(--franja-foto) + var(--franja-arriba));
+    mask-image: linear-gradient(to bottom, #000 85%, transparent);
+  }
+
+  .hero-franja img {
+    top: calc(var(--franja-arriba) + var(--franja-foto) / 2) !important;
+    left: 50% !important;
+    height: calc(var(--franja-foto) * 1.8) !important;
+    width: auto !important;
+    max-width: none !important;
+    transform: translate(-72%, -50%);
+    mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
+  }
+}
+
+@media (min-width: 640px) and (max-width: 1023px) {
+  .hero-franja {
+    --franja-arriba: 5.5rem; /* encabezado 3,5rem + aire 2rem */
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .hero-franja {
+    --franja-arriba: 6rem; /* encabezado 4rem + aire 2rem */
+  }
+}
+
+/* Degradado de legibilidad bajo el encabezado flotante (docs/13 §8): opaco
+   arriba (empalma con la barra de anuncio) y se va suave, sin borde. */
+.hero-degradado {
+  background: linear-gradient(
+    to bottom,
+    var(--color-carbon) 0%,
+    rgb(30 26 23 / 0.75) 30%,
+    rgb(30 26 23 / 0.35) 55%,
+    rgb(30 26 23 / 0.1) 78%,
+    rgb(30 26 23 / 0) 100%
+  );
+}
+
 /* Si el navegador pide ahorrar datos, la franja del celular no se muestra (y
    el <picture> no la descarga). Hoy casi ningún navegador lo soporta. */
 @media (max-width: 1023px) and (prefers-reduced-data: reduce) {

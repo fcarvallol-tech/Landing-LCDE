@@ -11,10 +11,15 @@ import { ENVIO_GRATIS_DESDE } from '@/lib/logistica'
  * propio bloque que no se corta, así se parte justo en el punto, y el punto
  * se esconde para que no quede colgando al final de la primera línea.
  */
-export function BarraAnuncio() {
+export function BarraAnuncio({ integrada = false }: { integrada?: boolean } = {}) {
+  // `integrada` (portada, docs/13 §8): la barra es el comienzo del mismo campo
+  // oscuro del hero, con su misma textura y sin ningún borde. El mensaje y el
+  // tono no cambian.
   return (
-    <div className="bg-[var(--color-carbon)] text-[var(--color-crema)]">
-      <p className="contenedor flex flex-wrap items-center justify-center gap-x-2 py-1.5 text-center text-[0.75rem] leading-snug font-medium tracking-wide sm:py-2 sm:text-[0.8125rem]">
+    <div
+      className={`bg-[var(--color-carbon)] text-[var(--color-crema)] ${integrada ? 'grano relative' : ''}`}
+    >
+      <p className="contenedor relative z-[1] flex flex-wrap items-center justify-center gap-x-2 py-1.5 text-center text-[0.75rem] leading-snug font-medium tracking-wide sm:py-2 sm:text-[0.8125rem]">
         <span className="whitespace-nowrap">
           Despacho gratis desde{' '}
           <span className="numeros">{formatearPrecio(ENVIO_GRATIS_DESDE)}</span>
