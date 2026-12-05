@@ -327,3 +327,24 @@ Ninguna contradice `docs/`; donde hubo ambigüedad, elegí la opción razonable 
 
 - Llegaron modificados al repositorio antes de esta ronda (son la foto oscura de `docs/13 §7`)
   y se versionaron junto con estos cambios.
+
+## Hero a sangre (diciembre de 2026, `docs/13 §8`)
+
+- **Solo la portada.** `/comprar/[id]` y `/jugadores` mantienen el encabezado crema: no tienen
+  un hero oscuro debajo. Es una prop (`sobreOscuro`) del mismo `Encabezado`.
+- **Encabezado sticky con margen inferior negativo, no `position: absolute`.** Con absolute no
+  habría podido quedarse pegado arriba al hacer scroll; así flota sobre el hero al cargar y
+  sigue siendo el único elemento sticky (`docs/10`).
+- **El estado sólido es carbón (95%, con desenfoque), no crema.** `docs/13 §8.5` dice "carbón,
+  con algo de desenfoque" y también "vuelve a ser el encabezado de hoy". Se tomó lo primero:
+  cambiar a crema obligaría a cambiar también el logo y los colores a mitad de la transición.
+  El encabezado sigue siendo funcionalmente el de hoy: fijo arriba, sólido y legible sobre
+  cualquier sección.
+- **La barra de anuncio lleva la misma textura de grano que el hero** para que no se lea un
+  cambio de tono en el empalme. El degradado de 160 px parte en el carbón exacto de la barra.
+- **En el celular la foto llena ~91% de la franja calibrada (antes 100%)** y su borde inferior
+  se funde con el carbón (máscara del 85% al 100%): ya no hay caja que la contenga y un corte
+  recto se veía como costura. Los números del encuadre (1,8 y 72%) quedaron en `globals.css`,
+  junto a la franja, en vez de en `Hero.tsx`.
+- **El hero no se estiró.** En el computador la sección creció 64 px, que es exactamente el
+  encabezado que ahora tiene encima; las tarjetas quedaron 1 px más arriba que antes.

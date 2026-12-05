@@ -454,3 +454,62 @@ menos 56 px de tarjeta a la vista cada vez que la franja aparece.
   responde una imagen de 1200 × 630.
 
 **No verificado:** un iPhone o Android real (deslizar con el dedo de verdad, Safari y sus barras).
+
+## Hero a sangre con el encabezado flotando — 5 de diciembre de 2026
+
+`docs/13 §8`: la barra de anuncio, el encabezado y el hero son un solo campo oscuro. El
+encabezado de la portada es transparente, va encima del hero (sticky con margen inferior
+negativo igual a su alto) y se vuelve sólido pasados 80 px de scroll.
+
+**Cómo se ganó la presencia sin mover las tarjetas.** El hero ahora empieza justo bajo la
+barra de anuncio y pasa por debajo del encabezado. En el computador la foto llena también esos
+64 px. En el celular y la tablet la franja va a sangre (sin caja ni borde) y sube por debajo del
+encabezado: su alto es la franja calibrada (`clamp(7.5rem, 40vw, 11rem)`, donde va el producto)
+más lo que antes ocupaban el encabezado y el aire de arriba. El producto queda en la parte
+calibrada. Resultado: cada tarjeta queda 1 px **más arriba** que antes (el borde del
+encabezado ya no existe). La regla de 830 px no cambió.
+
+**Regla real** (las 16 medidas) y **con la franja forzada** (el peor caso, las 10 de celular y
+tablet):
+
+| Ventana | Con la franja forzada | Regla real: franja | Tarjeta | ¿Descarga la foto? |
+|---|---|---|---|---|
+| 375 × 667 | 743 (no asoma) | oculta | 573 ✓ | no |
+| 390 × 664 | 751 (no asoma) | oculta | 575 ✓ | no |
+| 360 × 800 | 735 | oculta | 571 ✓ | no |
+| 390 × 800 | 751 | oculta | 575 ✓ | no |
+| 375 × 812 | 743 | oculta | 573 ✓ | no |
+| 390 × 844 | 751 | visible | 751 ✓ | sí |
+| 414 × 896 | 764 | visible | 764 ✓ | sí |
+| 430 × 932 | 773 | visible | 773 ✓ | sí |
+| 768 × 1024 | 764 | visible | 764 ✓ | sí |
+| 820 × 1180 | 746 | visible | 746 ✓ | sí |
+| 1024 × 768 (desktop) | — | fondo del hero | 608 ✓ | sí |
+| 1152 × 720 (desktop) | — | fondo del hero | 589 ✓ | sí |
+| 1280 × 720 (desktop) | — | fondo del hero | 656 ✓ | sí |
+| 1366 × 768 (desktop) | — | fondo del hero | 684 ✓ | sí |
+| 1440 × 900 (desktop) | — | fondo del hero | 693 ✓ | sí |
+| 1920 × 1080 (desktop) | — | fondo del hero | 814 ✓ | sí |
+
+El peor caso con la franja forzada es 773 px (430 de ancho): con 830 quedan 57 px de tarjeta.
+
+**Contraste del encabezado, medido.** Se escondió el texto, los íconos y el logo, se capturó lo
+que queda detrás de cada enlace e ícono, y se tomó el píxel más claro de cada caja contra el
+crema del texto (#FAF3E8). Siete posiciones de scroll (0, 60, 700, 1500, 2600, 3600 y 4600 px),
+en 1440 × 900 y en 390 × 844:
+
+- Transparente (sobre el degradado y la foto): peor caso **14,1:1** (ícono del carrito en el
+  computador, scroll 60, fondo rgb(49, 32, 26)).
+- Sólido (sobre secciones crema y oscuras): peor caso **13,7:1** (fondo rgb(41, 38, 34)).
+- AA pide 4,5:1. Al pasar el mouse los enlaces van en dorado: 5,0:1 contra el peor fondo.
+
+**Foco con teclado:** contorno dorado de 3 px, 5,0:1 contra el fondo más claro medido (para
+contornos se pide 3:1).
+
+**Cambio de estado:** transparente hasta 80 px de scroll, sólido desde 81. Transición de 0,3 s;
+con `prefers-reduced-motion: reduce` la duración queda en 0,01 ms (cambia sin animar).
+
+`/comprar/[id]` y `/jugadores` no cambian: siguen con el encabezado crema de siempre.
+
+**No verificado:** un teléfono real (Safari muestra y esconde sus barras y eso mueve el umbral
+de 80 px respecto de lo que ve la persona).
