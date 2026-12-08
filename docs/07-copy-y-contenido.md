@@ -103,7 +103,7 @@ de despacho gratis. En mobile, barra sticky inferior con total y botón.
 
 - *"El regalo que no se guarda en un cajón"*
 - *"Tu hijo va a aprender a pensar dos jugadas más adelante. Tú también."*
-- *"Una hora de ajedrez es una hora que no fue de pantalla"*
+- *"Ajedrez… una herramienta para la vida"*
 - *"Regálale un juego. Entrégale una forma de pensar."*
 
 Subtítulo tipo:

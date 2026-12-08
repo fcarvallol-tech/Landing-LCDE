@@ -34,8 +34,8 @@ export type Titular = { antes: string; destacado: string; despues: string }
 
 export const TITULARES: Record<CampanaPortada, Titular> = {
   pantalla: {
-    antes: 'Una hora de ajedrez es una hora que ',
-    destacado: 'no fue de pantalla',
+    antes: 'Ajedrez… una herramienta ',
+    destacado: 'para la vida',
     despues: '.',
   },
   juntos: {

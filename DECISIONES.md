@@ -66,7 +66,7 @@ Ninguna contradice `docs/`; donde hubo ambigüedad, elegí la opción razonable 
 
 - ~~Las secciones siguen exactamente el orden de `docs/07 §C`: beneficios antes que packs.~~
   Reemplazada en el rediseño: ver abajo.
-- **El titular es "Una hora de ajedrez es una hora que no fue de pantalla"**, elegido de la
+- **El titular es "Ajedrez… una herramienta para la vida"**, elegido de la
   lista autorizada de `docs/07 §D`. No inventé uno nuevo.
 - **Las piezas de ajedrez suben de rango junto con el pack**: peón para el Tradicional, alfil
   para el CM, caballo para el IM, rey para el GM. Es la promesa del naming CM→IM→GM dicha sin

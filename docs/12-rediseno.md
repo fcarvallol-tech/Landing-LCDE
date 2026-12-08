@@ -87,7 +87,7 @@ unidades`) → nombre → qué trae en una línea → precio grande → botón `
 ## 6. Variantes de titular por campaña
 
 - Leer el parámetro `?c=` de la URL y elegir el titular del hero según su valor:
-  - `pantalla` → *Una hora de ajedrez es una hora que no fue de pantalla.* **(por defecto)**
+  - `pantalla` → *Ajedrez… una herramienta para la vida.* **(por defecto)**
   - `juntos` → *El mejor regalo para tu hijo eres tú, sentado al frente.*
   - `pensar` → *Que aprenda a pensar dos jugadas más adelante.*
   - `practico` → se usa solo en `/jugadores`

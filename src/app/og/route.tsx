@@ -1,6 +1,7 @@
 import { ImageResponse } from 'next/og'
 import { FOTO_OG } from '@/lib/fotos-generadas'
 import { imagenDeMarca } from '@/lib/icono-marca'
+import { TITULARES, CAMPANA_POR_DEFECTO } from '@/lib/campanas'
 
 /**
  * Imagen que se ve al compartir el link (1200×630).
@@ -17,6 +18,10 @@ export const contentType = 'image/png'
 export const size = { width: 1200, height: 630 }
 
 export async function GET(peticion: Request) {
+  // El titular sale de campanas.ts para que nunca se desincronice de la portada.
+  const t = TITULARES[CAMPANA_POR_DEFECTO]
+  const titularPorDefecto = `${t.antes}${t.destacado}${t.despues}`
+
   // Si existe la foto real, se redirige a ella.
   if (FOTO_OG) {
     return Response.redirect(new URL(FOTO_OG, peticion.url), 307)
@@ -83,7 +88,7 @@ export async function GET(peticion: Request) {
               maxWidth: 940,
             }}
           >
-            Una hora de ajedrez es una hora que no fue de pantalla.
+            {titularPorDefecto}
           </div>
         </div>
 

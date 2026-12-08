@@ -602,7 +602,7 @@ para que la página abra diciendo lo mismo que prometió el anuncio:
 
 | Link | Titular |
 |---|---|
-| `lacasadelestratega.cl/?c=pantalla` | Una hora de ajedrez es una hora que no fue de pantalla. |
+| `lacasadelestratega.cl/?c=pantalla` | Ajedrez… una herramienta para la vida. |
 | `lacasadelestratega.cl/?c=juntos` | El mejor regalo para tu hijo eres tú, sentado al frente. |
 | `lacasadelestratega.cl/?c=pensar` | Que aprenda a pensar dos jugadas más adelante. |
 | `lacasadelestratega.cl/jugadores?c=practico` | La página para quien ya sabe jugar |
