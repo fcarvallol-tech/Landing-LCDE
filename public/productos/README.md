@@ -9,7 +9,7 @@ Deja acá las fotos de los productos. La página las toma automáticamente desde
 | `tradicional.jpg` | Pack Tradicional |
 | `cm.jpg` | Pack CM (juego + bolso) |
 | `im.jpg` | Pack IM (juego + reloj) |
-| `gm.jpg` | Pack GM (juego + reloj + bolso profesional) |
+| `gm.jpg` | Pack GM (juego + reloj + bolso) |
 | `reloj.jpg` | Reloj de ajedrez en su cajita |
 
 Opcionales, si tienes más de una foto por producto (se muestran como galería):

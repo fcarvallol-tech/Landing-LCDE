@@ -51,7 +51,7 @@ Una por pack, más el reloj. Todas idénticas en fondo, luz y distancia.
 - **Cenital**: la cámara justo encima, apuntando derecho hacia abajo. Súbete a una silla.
 - **Cuadradas** (1:1), con aire alrededor. No llenes el encuadre hasta el borde.
 - **Muestra todo lo que trae el pack.** Si el CM incluye bolso, el bolso sale en la foto.
-  Si el GM trae reloj y bolso profesional, los tres elementos salen.
+  Si el GM trae reloj y bolso, los tres elementos salen.
 - El tablero puede ir desplegado o parcialmente enrollado, pero **igual en las cinco**.
 - El reloj solo: con su cajita, no dentro de ella.
 

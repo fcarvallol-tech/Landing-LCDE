@@ -10,7 +10,7 @@ Los precios son **finales, IVA incluido**.
 | `tradicional` | Pack Tradicional | Juego de ajedrez (tablero + piezas) | 15990 | Puerta de entrada |
 | `cm` | Pack CM · Candidato a Maestro | Juego de ajedrez + bolso | 29990 | **Más vendido** (destacado) |
 | `im` | Pack IM · Maestro Internacional | Juego de ajedrez + reloj | 39990 | Salto a lo competitivo |
-| `gm` | Pack GM · Gran Maestro | Juego + reloj + bolso profesional | 49990 | Tope de gama / regalo grande |
+| `gm` | Pack GM · Gran Maestro | Juego + reloj + bolso | 49990 | Tope de gama / regalo grande |
 | `reloj` | Reloj de ajedrez | Reloj de ajedrez en su cajita | 24990 | Venta suelta y complemento |
 
 ### Notas de producto
@@ -43,6 +43,11 @@ export const CATALOGO = {
 ```
 
 ## Stock
+
+> **Reemplazado por `docs/14-inventario-por-componentes.md`.** El stock ya no es por
+> producto sino por componente (juego, bolso, reloj); la disponibilidad de cada producto se
+> deriva. Los umbrales del punto 4 y las reglas 5 y 6 siguen vigentes. Lo de abajo queda como
+> historia.
 
 Felipe todavía **no tiene el inventario contado**. Requisitos:
 

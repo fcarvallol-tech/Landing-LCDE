@@ -123,27 +123,7 @@ Otra vez: **New query** → pegar → **Run** → *Success*.
 
 ### 2.3 — Cargar los cinco productos
 
-Lo mismo con `supabase/migrations/003_seed.sql`.
-
-Esta vez, para comprobar que quedó todo bien, abre una **New query** más y pega esto:
-
-```sql
-select id, nombre, precio, stock from productos order by orden;
-```
-
-Tienes que ver tus cinco productos:
-
-| id | nombre | precio | stock |
-|---|---|---|---|
-| tradicional | Pack Tradicional | 15990 | 20 |
-| cm | Pack CM · Candidato a Maestro | 29990 | 15 |
-| im | Pack IM · Maestro Internacional | 39990 | 10 |
-| gm | Pack GM · Gran Maestro | 49990 | 6 |
-| reloj | Reloj de ajedrez | 24990 | 12 |
-
-> ⚠ **Ese stock es inventado.** Son números de partida para que la página funcione desde el
-> primer minuto. Cuenta tus cajas de verdad y corrígelo desde el panel (paso 9). No hace falta
-> volver a tocar Supabase nunca más.
+Lo mismo con `supabase/migrations/003_seed.sql`. El stock no se carga acá: va en el paso 2.5.
 
 ### 2.4 — Agregar la columna de campañas
 
@@ -153,6 +133,40 @@ desde qué anuncio llegó cada persona (ver "Los links de tus anuncios" en el pa
 > Si ya tenías el sitio funcionando antes del rediseño, **corre solo este archivo**: no toca
 > ningún pedido ni el stock. Y si se te olvida, la tienda sigue vendiendo igual; solo que no
 > se guarda de qué anuncio vino cada compra.
+
+### 2.5 — Permisos y stock por piezas
+
+Lo mismo con `supabase/migrations/005_permisos_funciones.sql` y después con
+`supabase/migrations/006_inventario_componentes.sql`, en ese orden.
+
+El 006 es el que carga el stock. No se cuenta por pack sino por **pieza suelta**: juegos de
+ajedrez, bolsos y relojes. Cada pack se arma con esas piezas al despachar, así que la página
+nunca vende un pack para el que no te alcanzan las piezas.
+
+> Si ya tenías el sitio funcionando, **corre el 005 y el 006** (si ya corriste el 005, solo el
+> 006). No toca ningún pedido. El stock que tenías por producto se reemplaza por los números
+> de partida de abajo: cuenta y corrígelo en el panel apenas lo corras.
+
+Para comprobar, abre una **New query** más y pega esto:
+
+```sql
+select id, stock from componentes order by id;
+select id, disponible from v_disponibilidad order by id;
+```
+
+Tienes que ver las tres piezas (bolso 10, juego 20, reloj 12) y lo que sale de cada producto:
+
+| id | disponible |
+|---|---|
+| cm | 10 |
+| gm | 10 |
+| im | 12 |
+| reloj | 12 |
+| tradicional | 20 |
+
+> ⚠ **Ese stock es inventado.** Son números de partida para que la página funcione desde el
+> primer minuto. Cuenta tus piezas de verdad y corrígelo desde el panel (paso 9). No hace falta
+> volver a tocar Supabase nunca más.
 
 ---
 
@@ -427,11 +441,11 @@ Después de pagar tienes que verificar **todas** estas:
 En Supabase → **SQL Editor**, corre otra vez:
 
 ```sql
-select id, nombre, stock from productos order by orden;
+select id, stock from componentes order by id;
 ```
 
-El producto que compraste tiene que tener **una unidad menos**. Si bajó, significa que toda la
-cadena funciona.
+Las piezas del pack que compraste tienen que tener **una unidad menos** cada una (por ejemplo,
+un Pack CM baja un juego y un bolso). Si bajaron, significa que toda la cadena funciona.
 
 ### 7.4 — Limpia el pedido de prueba
 
@@ -444,13 +458,9 @@ select numero, nombre, comuna, total, estado from pedidos order by creado_en;
 -- Cuando estés seguro, borra TODOS los pedidos de prueba:
 delete from pedidos;
 
--- Y deja el stock en el número real que contaste:
-update productos set stock = 20 where id = 'tradicional';
-update productos set stock = 15 where id = 'cm';
-update productos set stock = 10 where id = 'im';
-update productos set stock = 6  where id = 'gm';
-update productos set stock = 12 where id = 'reloj';
 ```
+
+Después deja el stock en el número real que contaste, desde el panel (paso 9).
 
 > El `delete from pedidos` borra **todos** los pedidos. Hazlo solo ahora, antes de tener
 > clientes de verdad. Después de esto, nunca más.
@@ -509,14 +519,23 @@ sale de la lista de pendientes. Si te equivocaste, en la vista **Entregados** pu
 
 ### Cambiar el stock
 
-Abajo del todo está la sección **Stock**. Cuenta tus cajas, escribe el número y dale
-**Guardar**. La página pública se actualiza sola dentro del minuto.
+Abajo del todo está la sección **Stock**, con tres números: **juegos de ajedrez, bolsos y
+relojes**. No cuentas packs: cuentas piezas sueltas. Escribe el número y dale **Guardar**. La
+página pública se actualiza sola dentro del minuto.
 
-Qué pasa según el número:
+Debajo hay una tabla que no se edita: **cuántos packs salen** de cada uno con esas piezas. Cada
+pack queda limitado por la pieza que menos tienes. Mientras escribes, la tabla te muestra con
+una flecha cómo quedaría si guardas (por ejemplo, si bajas los bolsos a 2, el CM y el GM
+quedan en 2).
+
+Qué pasa según cuántos salen de cada producto:
 
 - **0** → el producto sale en gris, con el botón "Agotado". Nadie lo puede comprar.
 - **1 a 5** → sale la etiqueta roja "Últimas N unidades".
 - **más de 5** → no se muestra ningún número.
+
+Si te quedas sin relojes, el IM, el GM y el reloj suelto se agotan solos; el Tradicional y el
+CM siguen a la venta.
 
 ### Descargar el CSV
 

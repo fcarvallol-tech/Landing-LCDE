@@ -380,7 +380,7 @@ if (secreto) {
 {
   const { estado } = await postJson('/api/admin/acciones', {
     accion: 'stock',
-    productoId: 'gm',
+    componenteId: 'juego',
     stock: 9999,
     csrf: 'inventado',
   })

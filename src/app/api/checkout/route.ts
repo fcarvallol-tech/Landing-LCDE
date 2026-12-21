@@ -3,6 +3,7 @@ import { esquemaCheckout, MS_MINIMO_FORMULARIO } from '@/lib/validacion'
 import { calcularTotales } from '@/lib/precios'
 import { CATALOGO } from '@/lib/catalogo'
 import { crearPedido, guardarPreferencia, verificarDisponibilidad } from '@/lib/datos'
+import { contarComponente, type EvaluacionCarrito } from '@/lib/inventario'
 import { crearPreferencia } from '@/lib/mercadopago'
 import { ipDe, verificarLimite } from '@/lib/limite'
 import { SITIO_URL } from '@/lib/sitio'
@@ -14,7 +15,7 @@ import { SITIO_URL } from '@/lib/sitio'
  *   a. Validar el payload con Zod (comuna contra la lista blanca incluida).
  *   b. Rate limiting y honeypot.
  *   c. Recalcular precios desde el catálogo del servidor.
- *   d. Verificar stock (sin descontar).
+ *   d. Verificar stock del carrito completo, por componente (sin descontar).
  *   e. Crear el pedido en Supabase en estado `pendiente`.
  *   f. Crear la preferencia en Mercado Pago.
  *   g. Devolver SOLO el init_point.
@@ -102,23 +103,16 @@ export async function POST(peticion: NextRequest) {
   }
 
   // ── d. Verificar stock, sin descontar ─────────────────────────────────────
+  // Sobre el carrito COMPLETO y por componente (docs/14): 1 CM + 1 IM piden
+  // 2 juegos. Se valida exactamente lo que se va a guardar en pedido_items,
+  // que es lo mismo que descontará el webhook.
   try {
-    const disponibilidad = await verificarDisponibilidad(datos.items)
+    const disponibilidad = await verificarDisponibilidad(
+      totales.lineas.map((linea) => ({ id: linea.id, cantidad: linea.cantidad })),
+    )
 
     if (!disponibilidad.ok) {
-      const nombres = disponibilidad.faltantes
-        .map((f) => {
-          const nombre = CATALOGO[f.id].nombre
-          return f.disponible === 0
-            ? `${nombre} (agotado)`
-            : `${nombre} (quedan ${f.disponible})`
-        })
-        .join(', ')
-
-      return error(
-        `Se nos acabó el stock mientras comprabas: ${nombres}. Ajusta tu carrito e inténtalo de nuevo.`,
-        409,
-      )
+      return error(mensajeSinStock(disponibilidad), 409)
     }
   } catch (fallo) {
     console.error('[checkout] no se pudo verificar el stock:', mensajeDe(fallo))
@@ -208,4 +202,28 @@ export async function POST(peticion: NextRequest) {
 
 function mensajeDe(fallo: unknown): string {
   return fallo instanceof Error ? fallo.message : String(fallo)
+}
+
+/**
+ * "No nos alcanza el stock para tu carrito: lleva 2 juegos de ajedrez y nos
+ * queda 1." Habla de componentes porque es lo que de verdad falta: con 1 juego,
+ * el CM y el IM dicen "Última unidad" cada uno, pero no se pueden llevar los dos.
+ */
+function mensajeSinStock(evaluacion: Exclude<EvaluacionCarrito, { ok: true }>): string {
+  const partes: string[] = []
+
+  if (evaluacion.noDisponibles.length > 0) {
+    const nombres = evaluacion.noDisponibles.map((id) => CATALOGO[id].nombre).join(', ')
+    partes.push(
+      `${nombres} ya no ${evaluacion.noDisponibles.length === 1 ? 'está disponible' : 'están disponibles'}`,
+    )
+  }
+
+  for (const f of evaluacion.componentes) {
+    const quedan =
+      f.hay === 0 ? 'no nos queda ninguno' : f.hay === 1 ? 'nos queda 1' : `nos quedan ${f.hay}`
+    partes.push(`lleva ${contarComponente(f.id, f.necesita)} y ${quedan}`)
+  }
+
+  return `No nos alcanza el stock para tu carrito: ${partes.join('; ')}. Ajusta tu carrito e inténtalo de nuevo.`
 }

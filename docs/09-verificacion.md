@@ -513,3 +513,108 @@ con `prefers-reduced-motion: reduce` la duración queda en 0,01 ms (cambia sin a
 
 **No verificado:** un teléfono real (Safari muestra y esconde sus barras y eso mueve el umbral
 de 80 px respecto de lo que ve la persona).
+
+## Inventario por componentes — 17 de diciembre de 2026
+
+Verificación de `docs/14-inventario-por-componentes.md §Verificación`. Las migraciones se
+corrieron contra un **Postgres 17 local y desechable**, con los roles de Supabase recreados
+(`anon`, `authenticated`, `service_role` con `bypassrls`) y los mismos privilegios por defecto
+que da Supabase a las tablas nuevas. No se tocó la base de producción.
+
+Se puede repetir con `scripts/verificar-inventario.mjs` (instrucciones en su encabezado).
+Para simular la base que ya está en producción, el script corre primero 001–004 tal como
+estaban en el commit `c4de643` (stock por producto, seed viejo) y después el 006 encima.
+
+### Caso 1 — `v_disponibilidad` con juego=3, bolso=0, reloj=5
+
+**VERIFICADO.**
+
+```
+{"tradicional":3,"reloj":5,"im":3,"gm":0,"cm":0}
+✔ tradicional 3, cm 0, im 3, gm 0, reloj 5
+```
+
+### Caso 2 — carrito 1 CM + 1 IM con juego=1 → rechazado al crear la preferencia
+
+**VERIFICADO** con la misma función (`evaluarCarrito`, `src/lib/inventario.ts`) y las mismas
+tres lecturas que hace `verificarDisponibilidad()` en el checkout, contra la base real:
+
+```
+disponibilidad por producto: cm 1, im 1 → validación línea por línea lo DEJARÍA PASAR
+evaluarCarrito → {"ok":false,"componentes":[{"id":"juego","necesita":2,"hay":1}],"noDisponibles":[]}
+✔ Rechazado: necesita 2 juegos, hay 1
+✔ Control: 1 CM + 1 reloj con juego=1 sí pasa
+✔ 2 GM + 4 relojes con juego=1, reloj=5 → faltan juego 2/1, reloj 6/5
+✔ Producto desactivado → rechazado
+✔ confirmar_pago del mismo carrito → pagado_sin_stock; stock intacto {"juego":1,"bolso":5,"reloj":5}
+```
+
+La primera línea es el bug que se corrige: cada pack por separado dice "1 disponible", y el
+modelo viejo, que miraba línea por línea, lo habría cobrado. El checkout responde **HTTP 409**
+con: *"No nos alcanza el stock para tu carrito: lleva 2 juegos de ajedrez y nos queda 1.
+Ajusta tu carrito e inténtalo de nuevo."* La última línea es la segunda red: si un carrito
+imposible llegara igual a pagarse, el webhook lo deja en `pagado_sin_stock` sin tocar el stock.
+
+**PENDIENTE PARA FELIPE (parcial):** no se pudo levantar la API de Supabase (PostgREST) en
+local, así que la petición HTTP a `/api/checkout` no se ejecutó de punta a punta. Se prueba en
+producción con el paso 7 de `PUESTA-EN-MARCHA.md` después de correr el 006.
+
+### Caso 3 — dos `descontar_pedido` simultáneos sobre el último juego
+
+**VERIFICADO.** Dos conexiones distintas, con transacciones abiertas a la vez:
+
+```
+✔ La segunda llamada queda esperando el bloqueo de la primera
+  segunda llamada: falló: sin_stock (juego: necesita 1, hay 0)
+✔ Una descuenta, la otra falla limpio con sin_stock; stock {"bolso":5,"reloj":5,"juego":0}, nada negativo
+```
+
+Además, una ráfaga: 30 rondas de 6 `confirmar_pago` lanzados en paralelo con carritos cruzados
+(GM; CM + reloj; IM; 2 relojes; Tradicional + GM; 2 CM) sobre juego=3, bolso=2, reloj=3:
+
+```
+✔ 30 rondas de 6 confirmar_pago en paralelo: 0 deadlocks
+✔ Stock negativo en 0 de 30 rondas
+✔ Stock final = inicial − lo de los pedidos pagados en 30 de 30 rondas
+```
+
+### Caso 4 — `devolver_stock` restaura los tres componentes
+
+**VERIFICADO.**
+
+```
+antes {"bolso":6,"juego":9,"reloj":8} → pagado {"bolso":4,"juego":6,"reloj":5} → devuelto {"bolso":6,"juego":9,"reloj":8}
+✔ El pago descontó 3 juegos, 2 bolsos y 3 relojes
+✔ devolver_stock dejó los tres componentes en sus valores previos
+✔ Webhook repetido → ya_procesado, sin segundo descuento
+```
+
+(Pedido: 2 GM + 1 Tradicional + 1 reloj.)
+
+### Migración, permisos y RLS
+
+**VERIFICADO.**
+
+| Comprobación | Resultado |
+|---|---|
+| 006 sobre una base con el modelo viejo | corre |
+| 006 por segunda vez | corre (idempotente) |
+| Cadena completa 001→006 otra vez encima | corre; el stock ajustado (bolso 7) no se pisa |
+| `migraciones-completas.sql` en base vacía y en base existente | corre |
+| Base vacía con los números de partida | tradicional 20, cm 10, im 12, gm 10, reloj 12 |
+| Las 5 tablas | RLS activo, 0 políticas |
+| `productos.stock` | ya no existe |
+| `descontar_stock(text, integer)` | eliminada |
+| `descontar_pedido`, `devolver_stock`, `confirmar_pago` | `security invoker`, solo `service_role` ejecuta |
+| `anon` / `authenticated` leen `componentes`, `producto_componentes` | 0 filas (RLS) |
+| `anon` / `authenticated` leen `v_disponibilidad` | *permission denied* |
+| `anon` / `authenticated` llaman `descontar_pedido` | *permission denied* |
+| `service_role` lee `v_disponibilidad` | 5 filas |
+
+### Build
+
+**VERIFICADO.** `npx tsc --noEmit` sin errores y `npm run build` completo.
+
+**NO VERIFICADO EN PANTALLA:** el panel nuevo (`/admin/pedidos`, sección Stock) compila, pero
+no se pudo abrir con datos sin una API de Supabase local. Revisarlo al entrar al panel después
+de correr el 006.

@@ -27,8 +27,17 @@ create table if not exists public.productos (
 
 comment on table public.productos is
   'Los 5 SKUs. El stock se edita desde el panel de administración.';
-comment on column public.productos.stock is
-  'Unidades disponibles. Se descuenta solo cuando el pago queda confirmado.';
+-- La columna stock se elimina en 006 (inventario por componentes). El comentario
+-- va condicionado para que este archivo se pueda volver a correr después.
+do $$
+begin
+  if exists (select 1 from information_schema.columns
+              where table_schema = 'public' and table_name = 'productos'
+                and column_name = 'stock') then
+    comment on column public.productos.stock is
+      'Unidades disponibles. Se descuenta solo cuando el pago queda confirmado.';
+  end if;
+end $$;
 
 -- ── pedidos ────────────────────────────────────────────────────────────────
 create table if not exists public.pedidos (

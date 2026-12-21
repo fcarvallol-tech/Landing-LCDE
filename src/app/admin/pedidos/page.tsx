@@ -1,9 +1,9 @@
 import type { Metadata } from 'next'
-import { listarPedidos, obtenerProductosAdmin } from '@/lib/datos'
+import { listarPedidos, obtenerInventarioAdmin } from '@/lib/datos'
 import {
   ESTADOS_PEDIDO,
   type EstadoPedido,
-  type FilaProducto,
+  type InventarioAdmin,
   type PedidoConItems,
 } from '@/lib/tipos'
 import { PanelPedidos } from '@/components/admin/PanelPedidos'
@@ -43,13 +43,13 @@ export default async function PaginaPedidos({
   const filtro = filtroValido(typeof bruto === 'string' ? bruto : undefined)
 
   let pedidos: PedidoConItems[] = []
-  let productos: FilaProducto[] = []
+  let inventario: InventarioAdmin | null = null
   let errorCarga: string | null = null
 
   try {
-    ;[pedidos, productos] = await Promise.all([
+    ;[pedidos, inventario] = await Promise.all([
       listarPedidos({ estado: filtro }),
-      obtenerProductosAdmin(),
+      obtenerInventarioAdmin(),
     ])
   } catch (fallo) {
     errorCarga =
@@ -94,7 +94,9 @@ export default async function PaginaPedidos({
 
         <PanelPedidos pedidos={pedidos} filtroActivo={filtro} />
 
-        {productos.length > 0 && <EditorStock productos={productos} />}
+        {inventario && inventario.componentes.length > 0 && (
+          <EditorStock inventario={inventario} />
+        )}
       </main>
     </div>
   )

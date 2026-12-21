@@ -348,3 +348,50 @@ Ninguna contradice `docs/`; donde hubo ambigüedad, elegí la opción razonable 
   junto a la franja, en vez de en `Hero.tsx`.
 - **El hero no se estiró.** En el computador la sección creció 64 px, que es exactamente el
   encabezado que ahora tiene encima; las tarjetas quedaron 1 px más arriba que antes.
+
+## Inventario por componentes (diciembre de 2026, `docs/14`)
+
+- **La migración quedó en `supabase/migrations/006_inventario_componentes.sql`**, junto a las
+  otras cinco (el pedido decía `migrations/`, pero esa carpeta no existe).
+- **`confirmar_pago` se reescribe en el 006.** El doc no lo pedía explícito, pero la versión de
+  002 llama a `descontar_stock`, que el 006 borra. La nueva es idéntica salvo el paso 5, que
+  ahora es `perform descontar_pedido(...)`, y que la nota interna de `pagado_sin_stock` dice
+  qué componente faltó ("juego: necesita 2, hay 1").
+- **`descontar_pedido` también falla si el pedido no tiene líneas o si un producto no tiene
+  receta** (`sin_items`, `sin_receta`). Mismo código de error que `sin_stock`, así que el
+  webhook lo deja en `pagado_sin_stock` y le avisa a Felipe, en vez de descontar nada.
+- **`v_disponibilidad` es `security_invoker` y sin `select` para `anon`/`authenticated`.** Una
+  vista normal de Postgres corre con los permisos de su dueño y se salta el RLS de las tablas:
+  con los privilegios por defecto de Supabase, cualquiera con la clave anónima la habría
+  podido leer por la API. Comprobado en `docs/09`.
+- **001, 003 y 005 se tocaron lo mínimo para poder volver a correrlos después del 006**: el
+  comentario de `productos.stock` (001) y los permisos de `descontar_stock` (005) van dentro de
+  un `if exists`, y el seed (003) ya no inserta `stock`. Sin esto, pegar
+  `migraciones-completas.sql` de nuevo fallaba en el 001. En una base vacía el resultado es
+  el mismo de antes.
+- **`migraciones-completas.sql` se regeneró** con 005 y 006 (antes llegaba hasta el 004).
+  `verificacion.sql` ahora muestra componentes, disponibilidad por producto y si la vista es
+  `security_invoker`.
+- **El checkout valida `totales.lineas`, no el cuerpo crudo**: son exactamente las líneas que
+  se guardan en `pedido_items` y que va a descontar el webhook.
+- **La regla vive en `src/lib/inventario.ts`, sin acceso a datos**, para que el checkout y la
+  vista previa del panel usen la misma cuenta. Las recetas siguen viviendo solo en la base.
+- **El mensaje del 409 habla de piezas**: "No nos alcanza el stock para tu carrito: lleva 2
+  juegos de ajedrez y nos queda 1." Antes decía "se nos acabó mientras comprabas", que no es
+  cierto en el caso CM + IM: el stock no cambió, simplemente no alcanzaba.
+- **El carrito del navegador no suma por componente.** Sigue topando cada producto con su
+  propia disponibilidad, como antes (el pedido decía que los badges no cambian). Con 1 juego se
+  pueden poner un CM y un IM en el carrito; el servidor lo rechaza al pagar con el mensaje de
+  arriba. Es raro (solo pasa con ≤ 1–2 juegos) y no cobra nada. Si molesta, se puede bajar la
+  receta al cliente.
+- **`activo` sigue siendo por producto.** Un producto desactivado no se vende aunque tenga
+  piezas; el panel lo muestra como "Desactivado" en la tabla.
+- **Panel:** un campo y un botón "Guardar" por pieza, igual que antes era por producto. La
+  tabla de solo lectura muestra "Lleva", "Disponibles" (de la vista) y "En la página"
+  (Agotado / Últimas N / A la venta). Mientras Felipe escribe y antes de guardar, la tabla
+  muestra "10 → 2" con la cuenta hecha en el navegador.
+- **Bolso:** "Bolso profesional" del GM pasa a "Bolso para transportarlo", igual que el CM, en
+  el catálogo, la ficha, el alt de la foto y los docs (`02`, `11`, `public/productos/README.md`).
+- **El stock por producto que había en producción no se migra a componentes.** No hay forma
+  correcta de deducir piezas desde packs; el 006 carga los números provisorios del doc
+  (20/10/12) y Felipe los corrige en el panel.

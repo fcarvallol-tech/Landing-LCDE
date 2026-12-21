@@ -1,5 +1,6 @@
 import type { IdProducto } from '@/lib/catalogo'
 import type { Comuna, HorarioPreferido } from '@/lib/logistica'
+import type { FilaReceta, IdComponente } from '@/lib/inventario'
 
 /** Estados posibles de un pedido. Coincide con el CHECK de la migración 001. */
 export const ESTADOS_PEDIDO = [
@@ -24,14 +25,31 @@ export const ETIQUETA_ESTADO: Record<EstadoPedido, string> = {
   rechazado: 'Rechazado',
 }
 
+/** Fila de `productos`. Desde la migración 006 ya no tiene stock propio. */
 export type FilaProducto = {
   id: IdProducto
   nombre: string
   precio: number
-  stock: number
   activo: boolean
   orden: number
   actualizado_en: string
+}
+
+/** Fila de `componentes`: lo que Felipe tiene físicamente (docs/14). */
+export type FilaComponente = {
+  id: IdComponente
+  nombre: string
+  stock: number
+  actualizado_en: string
+}
+
+/** Todo lo que el panel necesita para editar el inventario. */
+export type InventarioAdmin = {
+  componentes: FilaComponente[]
+  productos: FilaProducto[]
+  recetas: FilaReceta[]
+  /** Unidades armables por producto, leídas de `v_disponibilidad`. */
+  disponibles: Partial<Record<IdProducto, number>>
 }
 
 export type FilaPedidoItem = {
@@ -77,6 +95,10 @@ export type PedidoConItems = FilaPedido & { items: FilaPedidoItem[] }
 /** Vista pública de un producto: lo que la landing necesita saber. */
 export type ProductoPublico = {
   id: IdProducto
+  /**
+   * Unidades que se pueden vender. No es una pila propia del producto: sale de
+   * `v_disponibilidad`, derivada del stock de componentes (docs/14).
+   */
   stock: number
   activo: boolean
   /** true si stock === 0 o el producto está desactivado. */

@@ -1,9 +1,10 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { z } from 'zod'
 import { IDS_PRODUCTO } from '@/lib/catalogo'
+import { IDS_COMPONENTE } from '@/lib/inventario'
 import {
   actualizarActivo,
-  actualizarStock,
+  actualizarStockComponente,
   desmarcarEntregado,
   marcarEntregado,
 } from '@/lib/datos'
@@ -25,8 +26,9 @@ export const dynamic = 'force-dynamic'
 const esquema = z.discriminatedUnion('accion', [
   z
     .object({
+      // El stock es por componente (docs/14): juego, bolso o reloj.
       accion: z.literal('stock'),
-      productoId: z.enum(IDS_PRODUCTO),
+      componenteId: z.enum(IDS_COMPONENTE),
       stock: z.number().int().min(0).max(100000),
       csrf: z.string().min(1).max(200),
     })
@@ -82,7 +84,7 @@ export async function POST(peticion: NextRequest) {
   try {
     switch (datos.accion) {
       case 'stock':
-        await actualizarStock(datos.productoId, datos.stock)
+        await actualizarStockComponente(datos.componenteId, datos.stock)
         break
       case 'activo':
         await actualizarActivo(datos.productoId, datos.activo)

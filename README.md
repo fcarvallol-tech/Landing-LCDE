@@ -93,7 +93,12 @@ docs/                             Contexto del proyecto (fuente de verdad)
    notificación. La confirmación ocurre dentro de una transacción de Postgres con `for update`
    y un índice único sobre `mp_payment_id`.
 4. **El stock se descuenta solo cuando el pago está confirmado**, de forma atómica, dentro de
-   `confirmar_pago()`. Al crear la preferencia se valida disponibilidad pero no se descuenta.
+   `confirmar_pago()` → `descontar_pedido()`. Al crear la preferencia se valida disponibilidad
+   pero no se descuenta.
+5. **El stock es por pieza, no por pack** (`docs/14`). Felipe tiene juegos, bolsos y relojes
+   sueltos; cada producto es una receta sobre ellos (`producto_componentes`) y su
+   disponibilidad se deriva (`v_disponibilidad`). El checkout suma la demanda de **todo** el
+   carrito por pieza antes de cobrar: 1 Pack CM + 1 Pack IM piden 2 juegos.
 
 El detalle completo y el resultado de las pruebas está en
 [`docs/09-verificacion.md`](docs/09-verificacion.md).

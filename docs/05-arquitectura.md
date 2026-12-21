@@ -70,6 +70,10 @@ Es una landing de 5 productos: mantenla liviana.
 
 ## Esquema de base de datos (Supabase)
 
+> **Stock: ver `docs/14-inventario-por-componentes.md`.** Desde la migración 006 la columna
+> `productos.stock` ya no existe: el stock vive en `componentes` y la disponibilidad de cada
+> producto sale de la vista `v_disponibilidad`. El descuento lo hace `descontar_pedido(uuid)`.
+
 ```sql
 -- productos
 id            text primary key          -- 'tradicional' | 'cm' | 'im' | 'gm' | 'reloj'

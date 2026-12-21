@@ -1,11 +1,20 @@
 import 'server-only'
 import { supabase } from '@/lib/supabase'
 import { IDS_PRODUCTO, esIdProducto, type IdProducto } from '@/lib/catalogo'
+import {
+  IDS_COMPONENTE,
+  esIdComponente,
+  evaluarCarrito,
+  type EvaluacionCarrito,
+  type FilaReceta,
+} from '@/lib/inventario'
 import type {
   EstadoPedido,
+  FilaComponente,
   FilaPedido,
   FilaPedidoItem,
   FilaProducto,
+  InventarioAdmin,
   PedidoConItems,
   ProductoPublico,
 } from '@/lib/tipos'
@@ -21,6 +30,11 @@ const UMBRAL_STOCK_BAJO = 5
 /**
  * Estado de stock de los 5 productos, para pintar la landing.
  *
+ * El número de cada producto sale de la vista `v_disponibilidad`, que lo
+ * deriva del stock de componentes (docs/14): si se acaban los relojes, el IM,
+ * el GM y el reloj suelto se agotan solos. Los umbrales de los badges no
+ * cambian.
+ *
  * Si Supabase no responde (o todavía no está configurado) devolvemos todos los
  * productos como disponibles sin badge: la página se ve bien igual y el
  * servidor volverá a validar el stock de verdad al momento del checkout.
@@ -35,16 +49,24 @@ export async function obtenerEstadoProductos(): Promise<Record<IdProducto, Produ
     ) as Record<IdProducto, ProductoPublico>
 
   try {
-    const { data, error } = await supabase()
-      .from('productos')
-      .select('id, stock, activo')
+    const [productos, disponibilidad] = await Promise.all([
+      supabase().from('productos').select('id, activo'),
+      supabase().from('v_disponibilidad').select('id, disponible'),
+    ])
 
-    if (error || !data) return porDefecto()
+    if (productos.error || !productos.data) return porDefecto()
+    if (disponibilidad.error || !disponibilidad.data) return porDefecto()
+
+    const disponiblePorId = new Map<string, number>()
+    for (const fila of disponibilidad.data as { id: string; disponible: number | null }[]) {
+      disponiblePorId.set(fila.id, fila.disponible ?? 0)
+    }
 
     const mapa = porDefecto()
-    for (const fila of data as Pick<FilaProducto, 'id' | 'stock' | 'activo'>[]) {
+    for (const fila of productos.data as Pick<FilaProducto, 'id' | 'activo'>[]) {
       if (!esIdProducto(fila.id)) continue
-      const stock = Math.max(0, fila.stock ?? 0)
+      // Un producto sin receta no aparece en la vista: no se puede armar.
+      const stock = Math.max(0, disponiblePorId.get(fila.id) ?? 0)
       const activo = fila.activo !== false
       mapa[fila.id] = {
         id: fila.id,
@@ -60,25 +82,54 @@ export async function obtenerEstadoProductos(): Promise<Record<IdProducto, Produ
   }
 }
 
-/** Stock crudo de todos los productos, para el panel. */
-export async function obtenerProductosAdmin(): Promise<FilaProducto[]> {
-  const { data, error } = await supabase()
-    .from('productos')
-    .select('*')
-    .order('orden', { ascending: true })
+/**
+ * Lo que necesita el panel: los 3 componentes (editables), los productos, las
+ * recetas y la disponibilidad derivada de cada producto (solo lectura).
+ */
+export async function obtenerInventarioAdmin(): Promise<InventarioAdmin> {
+  const [componentes, productos, recetas, disponibilidad] = await Promise.all([
+    supabase().from('componentes').select('id, nombre, stock, actualizado_en'),
+    supabase().from('productos').select('*').order('orden', { ascending: true }),
+    supabase().from('producto_componentes').select('producto_id, componente_id, cantidad'),
+    supabase().from('v_disponibilidad').select('id, disponible'),
+  ])
 
-  if (error) throw new Error(`No se pudo leer los productos: ${error.message}`)
-  return (data ?? []) as FilaProducto[]
+  const error = componentes.error ?? productos.error ?? recetas.error ?? disponibilidad.error
+  if (error) throw new Error(`No se pudo leer el inventario: ${error.message}`)
+
+  const orden = new Map<string, number>(IDS_COMPONENTE.map((id, i) => [id, i]))
+  const filasComponentes = ((componentes.data ?? []) as FilaComponente[])
+    .filter((c) => esIdComponente(c.id))
+    .sort((a, b) => (orden.get(a.id) ?? 0) - (orden.get(b.id) ?? 0))
+
+  const disponibles: InventarioAdmin['disponibles'] = {}
+  for (const fila of (disponibilidad.data ?? []) as { id: string; disponible: number }[]) {
+    if (esIdProducto(fila.id)) disponibles[fila.id] = fila.disponible
+  }
+
+  return {
+    componentes: filasComponentes,
+    productos: (productos.data ?? []) as FilaProducto[],
+    recetas: (recetas.data ?? []) as FilaReceta[],
+    disponibles,
+  }
 }
 
-export async function actualizarStock(id: string, stock: number): Promise<void> {
-  if (!esIdProducto(id)) throw new Error('Producto desconocido')
+/** Felipe contó sus cajas: fija el stock de un componente. */
+export async function actualizarStockComponente(id: string, stock: number): Promise<void> {
+  if (!esIdComponente(id)) throw new Error('Componente desconocido')
   if (!Number.isInteger(stock) || stock < 0 || stock > 100000) {
     throw new Error('Stock inválido')
   }
 
-  const { error } = await supabase().from('productos').update({ stock }).eq('id', id)
+  const { data, error } = await supabase()
+    .from('componentes')
+    .update({ stock })
+    .eq('id', id)
+    .select('id')
+
   if (error) throw new Error(`No se pudo actualizar el stock: ${error.message}`)
+  if (!data || data.length === 0) throw new Error('El componente no existe en la base')
 }
 
 export async function actualizarActivo(id: string, activo: boolean): Promise<void> {
@@ -88,40 +139,44 @@ export async function actualizarActivo(id: string, activo: boolean): Promise<voi
 }
 
 /**
- * Verifica que haya stock suficiente para todas las líneas del carrito.
+ * Verifica que el carrito COMPLETO se pueda armar con el stock de componentes
+ * (docs/14 §Reglas 1). La demanda se suma por componente sobre todas las
+ * líneas y se compara una sola vez: 1 CM + 1 IM necesitan 2 juegos.
+ *
  * Ojo: acá NO se descuenta nada. El descuento ocurre solo cuando el pago se
- * confirma, dentro de confirmar_pago() (docs/02-catalogo.md §5).
+ * confirma, dentro de confirmar_pago() → descontar_pedido().
  */
 export async function verificarDisponibilidad(
   items: readonly { id: IdProducto; cantidad: number }[],
-): Promise<{ ok: true } | { ok: false; faltantes: { id: IdProducto; disponible: number }[] }> {
+): Promise<EvaluacionCarrito> {
   const ids = [...new Set(items.map((i) => i.id))]
 
-  const { data, error } = await supabase()
-    .from('productos')
-    .select('id, stock, activo')
-    .in('id', ids)
+  const [productos, recetas, componentes] = await Promise.all([
+    supabase().from('productos').select('id, activo').in('id', ids),
+    supabase()
+      .from('producto_componentes')
+      .select('producto_id, componente_id, cantidad')
+      .in('producto_id', ids),
+    supabase().from('componentes').select('id, stock'),
+  ])
 
+  const error = productos.error ?? recetas.error ?? componentes.error
   if (error) throw new Error(`No se pudo verificar el stock: ${error.message}`)
 
-  const stockPorId = new Map<string, { stock: number; activo: boolean }>()
-  for (const fila of (data ?? []) as Pick<FilaProducto, 'id' | 'stock' | 'activo'>[]) {
-    stockPorId.set(fila.id, { stock: fila.stock ?? 0, activo: fila.activo !== false })
+  // Si un producto no está en la base, no está activo: preferimos no vender
+  // algo que no sabemos si existe.
+  const activos = new Set(
+    ((productos.data ?? []) as Pick<FilaProducto, 'id' | 'activo'>[])
+      .filter((p) => p.activo !== false)
+      .map((p) => p.id as string),
+  )
+
+  const stock: Record<string, number> = {}
+  for (const fila of (componentes.data ?? []) as { id: string; stock: number }[]) {
+    stock[fila.id] = fila.stock ?? 0
   }
 
-  const faltantes: { id: IdProducto; disponible: number }[] = []
-  for (const id of ids) {
-    const pedido = items
-      .filter((i) => i.id === id)
-      .reduce((acc, i) => acc + i.cantidad, 0)
-    const fila = stockPorId.get(id)
-    // Si el producto no está en la base todavía, tratamos el stock como 0:
-    // preferimos no vender algo que no sabemos si existe.
-    const disponible = fila && fila.activo ? fila.stock : 0
-    if (disponible < pedido) faltantes.push({ id, disponible })
-  }
-
-  return faltantes.length === 0 ? { ok: true } : { ok: false, faltantes }
+  return evaluarCarrito(items, (recetas.data ?? []) as FilaReceta[], stock, activos)
 }
 
 export type NuevoPedido = {
@@ -243,7 +298,7 @@ export async function obtenerPedidoPorPaymentId(
 
 /**
  * Confirma el pago llamando a la función de Postgres. Todo el trabajo delicado
- * (idempotencia, comparación de montos, descuento atómico de stock) ocurre
+ * (idempotencia, comparación de montos, descuento atómico de los componentes) ocurre
  * dentro de una única transacción en la base.
  */
 export type ResultadoConfirmacion =
