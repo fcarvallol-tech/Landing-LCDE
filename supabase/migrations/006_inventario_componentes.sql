@@ -352,7 +352,7 @@ exception
 end;
 $$;
 
-comment on function public.confirmar_pago is
+comment on function public.confirmar_pago(uuid, text, integer) is
   'Marca un pedido como pagado y descuenta sus componentes en una sola transacción. Idempotente.';
 
 -- La función vieja, por producto, ya no la llama nadie.
@@ -368,6 +368,18 @@ revoke execute on function public.confirmar_pago(uuid, text, integer) from publi
 grant execute on function public.descontar_pedido(uuid)               to service_role;
 grant execute on function public.devolver_stock(uuid)                 to service_role;
 grant execute on function public.confirmar_pago(uuid, text, integer)  to service_role;
+
+-- Si 007 ya se corrió, confirmar_pago tiene otra firma (con la pasarela) y la
+-- de 3 argumentos que se acaba de crear arriba sobra: usaría columnas que ya
+-- no existen. Se borra para que volver a correr este archivo no la reviva.
+do $$
+begin
+  if exists (select 1 from information_schema.columns
+              where table_schema = 'public' and table_name = 'pedidos'
+                and column_name = 'pago_id') then
+    drop function if exists public.confirmar_pago(uuid, text, integer);
+  end if;
+end $$;
 
 
 -- ── 6. Al final: productos.stock deja de existir ───────────────────────────

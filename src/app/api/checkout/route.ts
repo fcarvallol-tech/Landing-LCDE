@@ -2,9 +2,9 @@ import { NextResponse, type NextRequest } from 'next/server'
 import { esquemaCheckout, MS_MINIMO_FORMULARIO } from '@/lib/validacion'
 import { calcularTotales } from '@/lib/precios'
 import { CATALOGO } from '@/lib/catalogo'
-import { crearPedido, guardarPreferencia, verificarDisponibilidad } from '@/lib/datos'
+import { crearPedido, guardarCobro, verificarDisponibilidad } from '@/lib/datos'
 import { contarComponente, type EvaluacionCarrito } from '@/lib/inventario'
-import { crearPreferencia } from '@/lib/mercadopago'
+import { pasarelaActiva } from '@/lib/pagos'
 import { ipDe, verificarLimite } from '@/lib/limite'
 import { SITIO_URL } from '@/lib/sitio'
 
@@ -17,8 +17,8 @@ import { SITIO_URL } from '@/lib/sitio'
  *   c. Recalcular precios desde el catálogo del servidor.
  *   d. Verificar stock del carrito completo, por componente (sin descontar).
  *   e. Crear el pedido en Supabase en estado `pendiente`.
- *   f. Crear la preferencia en Mercado Pago.
- *   g. Devolver SOLO el init_point.
+ *   f. Crear el cobro en la pasarela activa (src/lib/pagos/).
+ *   g. Devolver SOLO la URL de pago.
  *
  * Lo que este endpoint nunca hace: confiar en un precio que venga del cliente.
  * El esquema es `.strict()`, así que un `precio` o un `total` en el cuerpo no
@@ -160,41 +160,50 @@ export async function POST(peticion: NextRequest) {
     )
   }
 
-  // ── f. Crear la preferencia en Mercado Pago ───────────────────────────────
+  // ── f. Crear el cobro en la pasarela ──────────────────────────────────────
+  // Qué pasarela es da igual acá: recibe nuestros datos y devuelve una URL.
+  const pasarela = pasarelaActiva()
+
   try {
-    const preferencia = await crearPreferencia({
+    const cobro = await pasarela.crearCobro({
       pedidoId: pedido.id,
       numeroPedido: pedido.numero,
-      items: totales.lineas.map((linea) => ({
+      lineas: totales.lineas.map((linea) => ({
         id: linea.id,
-        title: linea.nombre,
-        quantity: linea.cantidad,
-        unit_price: linea.precioUnitario,
+        nombre: linea.nombre,
+        cantidad: linea.cantidad,
+        precioUnitario: linea.precioUnitario,
       })),
       costoEnvio: totales.costoEnvio,
+      total: totales.total,
       comprador: {
         nombre: cliente.nombre,
         email: cliente.email,
         telefono: cliente.telefono,
       },
-      urlSitio: SITIO_URL,
+      urls: {
+        exito: `${SITIO_URL}/pago/exito?pedido=${pedido.id}`,
+        pendiente: `${SITIO_URL}/pago/pendiente?pedido=${pedido.id}`,
+        error: `${SITIO_URL}/pago/error?pedido=${pedido.id}`,
+        notificacion: `${SITIO_URL}/api/webhooks/${pasarela.id}`,
+      },
     })
 
-    await guardarPreferencia(pedido.id, preferencia.id)
+    await guardarCobro(pedido.id, pasarela.id, cobro.cobroId)
 
-    // ── g. Solo el init_point sale de acá ───────────────────────────────────
+    // ── g. Solo la URL de pago sale de acá ──────────────────────────────────
     return NextResponse.json(
-      { url: preferencia.init_point, pedido: pedido.numero },
+      { url: cobro.urlPago, pedido: pedido.numero },
       { status: 200, headers: { 'Cache-Control': 'no-store' } },
     )
   } catch (fallo) {
     // Se loguea el número del pedido, nunca los datos personales (docs/06 §8).
     console.error(
-      `[checkout] pedido #${pedido.numero}: falló la preferencia de pago:`,
+      `[checkout] pedido #${pedido.numero}: falló el cobro en ${pasarela.id}:`,
       mensajeDe(fallo),
     )
     return error(
-      'No pudimos conectar con Mercado Pago. Tu pedido quedó guardado: escríbenos por WhatsApp y lo resolvemos.',
+      `No pudimos conectar con ${pasarela.nombre}. Tu pedido quedó guardado: escríbenos por WhatsApp y lo resolvemos.`,
       502,
     )
   }

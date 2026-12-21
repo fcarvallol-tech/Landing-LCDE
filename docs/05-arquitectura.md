@@ -34,6 +34,7 @@ Es una landing de 5 productos: mantenla liviana.
 
 /api/checkout              POST — crea la preferencia de Mercado Pago
 /api/webhooks/mercadopago  POST — recibe la notificación de pago
+                           (ruta genérica /api/webhooks/[pasarela], ver src/lib/pagos/)
 /api/admin/*               Endpoints del panel (protegidos)
 ```
 
@@ -102,8 +103,8 @@ mensaje_regalo    text
 subtotal          integer not null
 costo_envio       integer not null
 total             integer not null
-mp_preference_id  text
-mp_payment_id     text unique              -- unique: garantiza idempotencia
+mp_preference_id  text                     -- desde la migración 007: cobro_id
+mp_payment_id     text unique              -- desde la migración 007: pago_id, único con `pasarela`
 acepta_terminos   boolean not null
 acepta_marketing  boolean not null default false
 creado_en         timestamptz default now()

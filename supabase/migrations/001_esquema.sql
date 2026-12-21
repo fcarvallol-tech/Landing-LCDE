@@ -88,9 +88,20 @@ begin
 end $$;
 
 -- Idempotencia del webhook: un payment_id solo puede aparecer una vez.
-create unique index if not exists pedidos_mp_payment_id_unico
-  on public.pedidos (mp_payment_id)
-  where mp_payment_id is not null;
+-- En 007 la columna pasa a llamarse pago_id y el índice a ser por
+-- (pasarela, pago_id); el `if` deja volver a correr este archivo después.
+do $$
+begin
+  if exists (select 1 from information_schema.columns
+              where table_schema = 'public' and table_name = 'pedidos'
+                and column_name = 'mp_payment_id') then
+    create unique index if not exists pedidos_mp_payment_id_unico
+      on public.pedidos (mp_payment_id)
+      where mp_payment_id is not null;
+    comment on column public.pedidos.mp_payment_id is
+      'Único: es la garantía de que un pago no se procesa dos veces.';
+  end if;
+end $$;
 
 create unique index if not exists pedidos_numero_unico on public.pedidos (numero);
 
@@ -100,8 +111,6 @@ create index if not exists pedidos_creado_en_idx  on public.pedidos (creado_en d
 
 comment on column public.pedidos.numero is
   'Número corto y legible para Felipe. El id uuid es el que usa el sistema.';
-comment on column public.pedidos.mp_payment_id is
-  'Único: es la garantía de que un pago no se procesa dos veces.';
 
 -- ── pedido_items ───────────────────────────────────────────────────────────
 -- Guarda una FOTO del producto al momento de comprar: si mañana sube el precio,

@@ -1,9 +1,22 @@
 import 'server-only'
 import { createHmac, timingSafeEqual } from 'node:crypto'
 import { env } from '@/lib/env'
+import { PASARELAS } from './pasarela'
+import type {
+  CobroCreado,
+  EstadoPagoInterno,
+  NotificacionEntrante,
+  NotificacionVerificada,
+  ProveedorPago,
+  SolicitudCobro,
+} from './tipos'
 
 /**
- * Integración con Mercado Pago — Checkout Pro.
+ * Mercado Pago — Checkout Pro. Una implementación de ProveedorPago (./tipos.ts).
+ *
+ * Todo lo que es de Mercado Pago está acá: el formato de la preferencia, la
+ * firma `x-signature`, la consulta del pago y sus estados. Nada de esto sabe
+ * de stock, correos ni pedidos: eso es nuestro y vive fuera.
  *
  * Se habla con la API REST directamente en vez de usar el SDK: son dos
  * llamadas (crear preferencia y consultar pago) y así no agregamos una
@@ -18,36 +31,27 @@ import { env } from '@/lib/env'
 
 const API = 'https://api.mercadopago.com'
 
-// ── Crear preferencia ───────────────────────────────────────────────────────
+// ── Crear cobro (preferencia) ────────────────────────────────────────────────
 
-export type ItemPreferencia = {
+type ItemPreferencia = {
   id: string
   title: string
   quantity: number
   unit_price: number
 }
 
-export type ResultadoPreferencia = {
-  id: string
-  /** URL a la que se redirige a la persona. Sirve igual en prueba y producción:
-   *  la documentación dice explícitamente que no se use sandbox_init_point. */
-  init_point: string
-}
-
-export async function crearPreferencia(opciones: {
-  pedidoId: string
-  numeroPedido: number
-  items: ItemPreferencia[]
-  costoEnvio: number
-  comprador: { nombre: string; email: string; telefono: string }
-  urlSitio: string
-}): Promise<ResultadoPreferencia> {
+async function crearPreferencia(opciones: SolicitudCobro): Promise<CobroCreado> {
   const { MP_ACCESS_TOKEN } = env()
 
   // El costo de despacho viaja como un ítem más. Es la forma más transparente:
   // la persona ve el desglose completo en la pantalla de Mercado Pago y el
   // total que cobra MP calza exactamente con el total del pedido.
-  const items: ItemPreferencia[] = [...opciones.items]
+  const items: ItemPreferencia[] = opciones.lineas.map((linea) => ({
+    id: linea.id,
+    title: linea.nombre,
+    quantity: linea.cantidad,
+    unit_price: linea.precioUnitario,
+  }))
   if (opciones.costoEnvio > 0) {
     items.push({
       id: 'despacho',
@@ -55,6 +59,12 @@ export async function crearPreferencia(opciones: {
       quantity: 1,
       unit_price: opciones.costoEnvio,
     })
+  }
+
+  // Red de seguridad: lo que va a cobrar MP tiene que ser el total del pedido.
+  const suma = items.reduce((acc, item) => acc + item.quantity * Math.round(item.unit_price), 0)
+  if (suma !== opciones.total) {
+    throw new Error(`La preferencia sumaría ${suma} y el pedido es por ${opciones.total}`)
   }
 
   // El teléfono viene normalizado como +569XXXXXXXX.
@@ -79,12 +89,12 @@ export async function crearPreferencia(opciones: {
       },
     },
     back_urls: {
-      success: `${opciones.urlSitio}/pago/exito?pedido=${opciones.pedidoId}`,
-      pending: `${opciones.urlSitio}/pago/pendiente?pedido=${opciones.pedidoId}`,
-      failure: `${opciones.urlSitio}/pago/error?pedido=${opciones.pedidoId}`,
+      success: opciones.urls.exito,
+      pending: opciones.urls.pendiente,
+      failure: opciones.urls.error,
     },
     auto_return: 'approved',
-    notification_url: `${opciones.urlSitio}/api/webhooks/mercadopago`,
+    notification_url: opciones.urls.notificacion,
     // Es como el webhook encuentra el pedido. Máximo 64 caracteres,
     // solo números, letras, guiones y guiones bajos: un UUID cabe justo.
     external_reference: opciones.pedidoId,
@@ -121,15 +131,17 @@ export async function crearPreferencia(opciones: {
     throw new Error('Mercado Pago respondió sin init_point')
   }
 
+  // init_point sirve igual en prueba y producción: la documentación dice
+  // explícitamente que no se use sandbox_init_point.
   return {
-    id: (datos as { id: string }).id,
-    init_point: (datos as { init_point: string }).init_point,
+    cobroId: (datos as { id: string }).id,
+    urlPago: (datos as { init_point: string }).init_point,
   }
 }
 
 // ── Consultar un pago ───────────────────────────────────────────────────────
 
-export type PagoMP = {
+type PagoMP = {
   id: number
   status: string
   status_detail: string | null
@@ -147,7 +159,7 @@ export type PagoMP = {
  * El cuerpo de la notificación del webhook nunca se usa como fuente de verdad:
  * solo dice "mira el pago X". Quién dice si está aprobado es esta consulta.
  */
-export async function obtenerPago(paymentId: string): Promise<PagoMP | null> {
+async function obtenerPago(paymentId: string): Promise<PagoMP | null> {
   const { MP_ACCESS_TOKEN } = env()
 
   const respuesta = await fetch(
@@ -200,7 +212,7 @@ export async function obtenerPago(paymentId: string): Promise<PagoMP | null> {
  *
  * Devuelve false ante cualquier duda. Firma inválida → 401 sin procesar nada.
  */
-export function validarFirmaWebhook(opciones: {
+function validarFirmaWebhook(opciones: {
   xSignature: string | null
   xRequestId: string | null
   dataId: string | null
@@ -263,4 +275,107 @@ export function validarFirmaWebhook(opciones: {
   }
 
   return { valida: true }
+}
+
+// ── Notificación entrante ───────────────────────────────────────────────────
+
+/**
+ * Firma primero; recién con la firma válida se consulta el pago a la API.
+ * El cuerpo de la notificación solo se usa para saber el tipo de evento y,
+ * como respaldo, el id: nunca el estado.
+ */
+async function verificarNotificacion(
+  notificacion: NotificacionEntrante,
+): Promise<NotificacionVerificada> {
+  const { url, headers } = notificacion
+
+  let cuerpo: Record<string, unknown> = {}
+  try {
+    const leido: unknown = JSON.parse(notificacion.cuerpo || '{}')
+    if (leido && typeof leido === 'object') cuerpo = leido as Record<string, unknown>
+  } catch {
+    cuerpo = {}
+  }
+
+  // `data.id` para el manifiesto de la firma sale del query string, según la
+  // documentación oficial de Mercado Pago.
+  const dataIdUrl = url.searchParams.get('data.id') ?? url.searchParams.get('id')
+
+  // 1. Firma.
+  let firma: { valida: boolean; motivo?: string }
+  try {
+    firma = validarFirmaWebhook({
+      xSignature: headers.get('x-signature'),
+      xRequestId: headers.get('x-request-id'),
+      dataId: dataIdUrl,
+    })
+  } catch (fallo) {
+    // Falta MP_WEBHOOK_SECRET: no podemos validar, así que no se procesa.
+    return {
+      tipo: 'invalida',
+      motivo: `no se pudo validar la firma: ${fallo instanceof Error ? fallo.message : String(fallo)}`,
+    }
+  }
+  if (!firma.valida) return { tipo: 'invalida', motivo: firma.motivo ?? 'firma inválida' }
+
+  // 2. Solo interesan los pagos. El resto se acusa recibo y se ignora, para
+  //    que Mercado Pago no reintente eternamente.
+  const tipo =
+    (typeof cuerpo.type === 'string' ? cuerpo.type : null) ??
+    url.searchParams.get('type') ??
+    url.searchParams.get('topic')
+  if (tipo !== 'payment') return { tipo: 'ignorar', motivo: `evento ${tipo ?? 'sin tipo'}` }
+
+  const datos = cuerpo.data as { id?: unknown } | undefined
+  const paymentId = dataIdUrl ?? (datos && datos.id !== undefined ? String(datos.id) : null)
+  if (!paymentId) return { tipo: 'ignorar', motivo: 'notificación sin id de pago' }
+
+  // 3. Estado real, desde la API. Si la consulta falla, se lanza: el webhook
+  //    responde 500 y Mercado Pago reintenta.
+  const pago = await obtenerPago(paymentId)
+  if (!pago) return { tipo: 'ignorar', motivo: 'Mercado Pago no conoce ese pago' }
+  if (!pago.external_reference) return { tipo: 'ignorar', motivo: 'el pago no trae external_reference' }
+
+  return {
+    tipo: 'pago',
+    pago: {
+      pedidoId: pago.external_reference,
+      pagoId: String(pago.id),
+      estadoPasarela: pago.status,
+      monto: pago.transaction_amount,
+      moneda: pago.currency_id,
+    },
+  }
+}
+
+// ── Estados ─────────────────────────────────────────────────────────────────
+
+/**
+ * https://www.mercadopago.cl/developers/es/reference/payments/_payments_id/get
+ * `refunded`, `charged_back` e `in_mediation` quedan como `otro`: no cambian
+ * el pedido solos, Felipe los ve en Mercado Pago.
+ */
+function traducirEstado(estado: string): EstadoPagoInterno {
+  switch (estado) {
+    case 'approved':
+      return 'pagado'
+    case 'pending':
+    case 'in_process':
+    case 'authorized':
+      return 'pendiente'
+    case 'rejected':
+      return 'rechazado'
+    case 'cancelled':
+      return 'cancelado'
+    default:
+      return 'otro'
+  }
+}
+
+export const mercadoPago: ProveedorPago = {
+  id: 'mercadopago',
+  nombre: PASARELAS.mercadopago.nombre,
+  crearCobro: crearPreferencia,
+  verificarNotificacion,
+  traducirEstado,
 }

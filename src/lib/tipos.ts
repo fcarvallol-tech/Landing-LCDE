@@ -78,8 +78,12 @@ export type FilaPedido = {
   subtotal: number
   costo_envio: number
   total: number
-  mp_preference_id: string | null
-  mp_payment_id: string | null
+  /** Pasarela que procesó el pago ('mercadopago', …). Migración 007. */
+  pasarela: string | null
+  /** Id del cobro en la pasarela (en Mercado Pago, la preferencia). */
+  cobro_id: string | null
+  /** Id del pago en la pasarela. Único junto con `pasarela`. */
+  pago_id: string | null
   acepta_terminos: boolean
   acepta_marketing: boolean
   /** Ángulo del anuncio con que llegó (docs/12 §6). Migración 004. */

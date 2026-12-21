@@ -136,8 +136,14 @@ desde qué anuncio llegó cada persona (ver "Los links de tus anuncios" en el pa
 
 ### 2.5 — Permisos y stock por piezas
 
-Lo mismo con `supabase/migrations/005_permisos_funciones.sql` y después con
-`supabase/migrations/006_inventario_componentes.sql`, en ese orden.
+Lo mismo con `supabase/migrations/005_permisos_funciones.sql`, después con
+`supabase/migrations/006_inventario_componentes.sql` y al final con
+`supabase/migrations/007_pasarela_generica.sql`, en ese orden.
+
+> El 007 solo cambia nombres de columnas de los pedidos (`mp_payment_id` pasa a `pago_id`,
+> `mp_preference_id` a `cobro_id`, y se agrega `pasarela`). No borra nada: los pedidos que ya
+> tenías conservan sus datos. Si ya tenías el sitio funcionando, córrelo **antes** de publicar
+> esta versión del código: la nueva versión ya usa los nombres nuevos.
 
 El 006 es el que carga el stock. No se cuenta por pack sino por **pieza suelta**: juegos de
 ajedrez, bolsos y relojes. Cada pack se arma con esas piezas al despachar, así que la página
@@ -409,7 +415,7 @@ Estás todavía con las credenciales `TEST-`, así que **no se mueve plata real*
 2. Agrega un pack al carrito. Comprueba que la barra de "te faltan $X para el despacho gratis"
    se mueve al agregar cosas.
 3. Continúa, llena tus datos reales (usa tu correo de verdad, así ves si llega el mail).
-4. Dale a **Pagar con Mercado Pago**.
+4. Dale a **Pagar con tarjeta**.
 5. En la pantalla de Mercado Pago, paga con una **tarjeta de prueba**:
 
    | Tarjeta | Número | Código | Vencimiento |

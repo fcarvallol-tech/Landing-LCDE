@@ -10,6 +10,7 @@ import { campanaRecordada } from '@/lib/campanas'
 import type { Totales } from '@/lib/precios'
 import type { Lineas } from '@/components/CarritoProvider'
 import { iniciarCheckout } from '@/lib/eventos'
+import { NOMBRE_PASARELA_ACTIVA } from '@/lib/pagos/pasarela'
 
 /**
  * Formulario de entrega (docs/04-logistica.md).
@@ -50,7 +51,7 @@ export function FormularioEntrega({
   totales: Totales
   /** Si existe, se muestra "← Volver al carrito". */
   onVolver?: () => void
-  /** Se llama justo antes de salir hacia Mercado Pago. */
+  /** Se llama justo antes de salir hacia la pasarela de pago. */
   alIniciarPago?: () => void
   /** Muestra el total a pagar sobre el botón (en el carrito ya está al pie). */
   mostrarTotal?: boolean
@@ -546,12 +547,20 @@ export function FormularioEntrega({
         </p>
       )}
 
-      <button type="submit" className="btn btn-primario w-full text-base" disabled={enviando}>
-        {enviando ? 'Llevándote al pago…' : 'Pagar con Mercado Pago'}
+      {/* El botón dice lo que hace la persona; la marca que procesa el pago va
+          debajo, chica. Con la marca en el botón, quien no usa esa pasarela
+          duda de si necesita una cuenta. */}
+      <button
+        type="submit"
+        className="btn btn-primario w-full text-base"
+        disabled={enviando}
+        aria-describedby={campoId('procesador')}
+      >
+        {enviando ? 'Llevándote al pago…' : 'Pagar con tarjeta'}
       </button>
 
       <p className="text-center text-xs leading-relaxed text-[var(--color-gris)]">
-        El pago ocurre en el entorno seguro de Mercado Pago.
+        <span id={campoId('procesador')}>Procesado por {NOMBRE_PASARELA_ACTIVA}</span>
         <br />
         Nunca vemos ni guardamos los datos de tu tarjeta.
       </p>

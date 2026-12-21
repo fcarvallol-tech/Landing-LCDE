@@ -255,16 +255,18 @@ function esColumnaCampanaFaltante(error: { code?: string; message?: string }): b
   )
 }
 
-export async function guardarPreferencia(
+/** Anota qué pasarela va a cobrar el pedido y con qué id de cobro. */
+export async function guardarCobro(
   pedidoId: string,
-  preferenceId: string,
+  pasarela: string,
+  cobroId: string,
 ): Promise<void> {
   const { error } = await supabase()
     .from('pedidos')
-    .update({ mp_preference_id: preferenceId })
+    .update({ pasarela, cobro_id: cobroId })
     .eq('id', pedidoId)
 
-  if (error) throw new Error(`No se pudo guardar la preferencia: ${error.message}`)
+  if (error) throw new Error(`No se pudo guardar el cobro: ${error.message}`)
 }
 
 export async function obtenerPedido(id: string): Promise<PedidoConItems | null> {
@@ -284,18 +286,6 @@ export async function obtenerPedido(id: string): Promise<PedidoConItems | null> 
   return { ...(data as FilaPedido), items: (items ?? []) as FilaPedidoItem[] }
 }
 
-export async function obtenerPedidoPorPaymentId(
-  paymentId: string,
-): Promise<FilaPedido | null> {
-  const { data } = await supabase()
-    .from('pedidos')
-    .select('*')
-    .eq('mp_payment_id', paymentId)
-    .maybeSingle()
-
-  return (data as FilaPedido) ?? null
-}
-
 /**
  * Confirma el pago llamando a la función de Postgres. Todo el trabajo delicado
  * (idempotencia, comparación de montos, descuento atómico de los componentes) ocurre
@@ -311,12 +301,14 @@ export type ResultadoConfirmacion =
 
 export async function confirmarPago(
   pedidoId: string,
-  paymentId: string,
+  pasarela: string,
+  pagoId: string,
   monto: number,
 ): Promise<ResultadoConfirmacion> {
   const { data, error } = await supabase().rpc('confirmar_pago', {
     p_pedido_id: pedidoId,
-    p_payment_id: paymentId,
+    p_pasarela: pasarela,
+    p_pago_id: pagoId,
     p_monto: monto,
   })
 
@@ -328,10 +320,8 @@ export async function confirmarPago(
 export async function marcarEstado(
   pedidoId: string,
   estado: EstadoPedido,
-  paymentId?: string,
 ): Promise<void> {
   const parche: Record<string, unknown> = { estado }
-  if (paymentId) parche.mp_payment_id = paymentId
 
   const { error } = await supabase()
     .from('pedidos')

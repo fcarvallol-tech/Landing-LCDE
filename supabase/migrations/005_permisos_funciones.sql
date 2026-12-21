@@ -12,21 +12,23 @@
 --  Idempotente: se puede correr las veces que sea.
 -- ═══════════════════════════════════════════════════════════════════
 
-revoke execute on function public.confirmar_pago(uuid, text, integer)  from public, anon, authenticated;
-revoke execute on function public.devolver_stock(uuid)                 from public, anon, authenticated;
-
-grant execute on function public.confirmar_pago(uuid, text, integer)   to service_role;
-grant execute on function public.devolver_stock(uuid)                  to service_role;
-
-
--- descontar_stock(text, integer) se elimina en 006. Va condicionada para que
--- este archivo se pueda volver a correr después de 006 sin error.
+-- Cada una va condicionada: descontar_stock se elimina en 006 y la firma de
+-- confirmar_pago cambia en 007. Así este archivo se puede volver a correr
+-- en cualquier momento sin error.
 do $$
+declare
+  v_funcion text;
 begin
-  if to_regprocedure('public.descontar_stock(text, integer)') is not null then
-    revoke execute on function public.descontar_stock(text, integer) from public, anon, authenticated;
-    grant  execute on function public.descontar_stock(text, integer) to service_role;
-  end if;
+  foreach v_funcion in array array[
+    'public.descontar_stock(text, integer)',
+    'public.confirmar_pago(uuid, text, integer)',
+    'public.devolver_stock(uuid)'
+  ] loop
+    if to_regprocedure(v_funcion) is not null then
+      execute format('revoke execute on function %s from public, anon, authenticated', v_funcion);
+      execute format('grant execute on function %s to service_role', v_funcion);
+    end if;
+  end loop;
 end $$;
 
 -- Comprobación: debería devolver tres filas, todas con `service_role`

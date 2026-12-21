@@ -618,3 +618,64 @@ antes {"bolso":6,"juego":9,"reloj":8} → pagado {"bolso":4,"juego":6,"reloj":5}
 **NO VERIFICADO EN PANTALLA:** el panel nuevo (`/admin/pedidos`, sección Stock) compila, pero
 no se pudo abrir con datos sin una API de Supabase local. Revisarlo al entrar al panel después
 de correr el 006.
+
+## Pasarela detrás de una interfaz y migración 007 — 17 de diciembre de 2026
+
+### Base de datos
+
+**VERIFICADO** con `scripts/verificar-inventario.mjs` contra el mismo Postgres 17 desechable:
+**57 de 57 comprobaciones**, las de la sección anterior y estas:
+
+```
+✔ 007 corre sobre la base existente
+✔ 007 se puede volver a correr (idempotente)
+✔ 006 se puede volver a correr después de 007
+✔ 005 se puede volver a correr después de 007
+✔ La cadena completa 001→007 se puede volver a correr encima
+✔ pedidos ya no tiene columnas mp_* (pago_id, pasarela, cobro_id)
+  [{"pasarela":"mercadopago","cobro_id":"pref-111","pago_id":"1111111111"},
+   {"pasarela":"mercadopago","cobro_id":"pref-222","pago_id":null},
+   {"pasarela":null,"cobro_id":null,"pago_id":null}]
+✔ Los ids de los pedidos históricos se conservaron tal cual
+✔ pasarela = mercadopago donde había algo de MP; null en el pedido que nunca llegó a la pasarela
+✔ Índice único por (pasarela, pago_id); el de mp_payment_id ya no está
+✔ Solo existe confirmar_pago(uuid, text, text, integer)
+✔ Un pago_id sin pasarela se rechaza
+✔ confirmar_pago(uuid, text, text, integer): security invoker, ejecuta solo service_role
+✔ Mismo pago dos veces → pagado, ya_procesado
+✔ El mismo pago de la misma pasarela en otro pedido → pago_de_otro_pedido
+✔ El mismo número de pago en OTRA pasarela no choca → pagado
+✔ Se descontaron 2 juegos (pa1 y pa3), no 3 ni 4
+✔ Sin pasarela → error 22004, no "pagado_sin_stock"
+```
+
+Los pedidos "históricos" se insertan con las columnas `mp_*` **antes** de correr 006 y 007,
+sobre una base armada con 001–004 del commit `c4de643`, que es como está producción.
+
+La prueba de volver a correr la cadena encontró un error real, ya corregido: con las dos
+versiones de `confirmar_pago` presentes, `comment on function public.confirmar_pago` sin firma
+(002 y 006) es ambiguo y aborta el archivo.
+
+`migraciones-completas.sql` (regenerado con 007) corre en una base vacía, otra vez encima de
+sí mismo y sobre la base de las pruebas; en las tres queda una sola `confirmar_pago`.
+
+### HTTP
+
+**VERIFICADO** con `scripts/verificar-seguridad.mjs` contra `next start` del build nuevo
+(puerto 3100), con la clave de Supabase y el token de Mercado Pago reemplazados por valores
+falsos para que ningún checkout válido pudiera escribir en la base real: **17 de 17**. Las del
+webhook pasan ahora por la interfaz:
+
+| Prueba | Resultado |
+|---|---|
+| Firma inválida / sin firma / manifiesto en otro orden | 401 |
+| Firma válida | 500: la firma se acepta y falla la consulta a MP con el token falso (`[webhook mercadopago] falló la verificación: … HTTP 401`), que es lo esperado |
+| Evento `merchant_order` firmado | 200 `{"recibido":true}` (se ignora) |
+| `POST` y `GET /api/webhooks/flow` (pasarela no registrada) | 404 |
+| `GET /api/webhooks/mercadopago` | 200 |
+| HTML de `/comprar/cm` | "Pagar con tarjeta" y "Procesado por Mercado Pago" |
+
+`npx tsc --noEmit` sin errores y `npm run build` completo.
+
+**PENDIENTE PARA FELIPE:** un pago de prueba real de punta a punta (paso 7 de
+`PUESTA-EN-MARCHA.md`) después de correr la 007 en Supabase.

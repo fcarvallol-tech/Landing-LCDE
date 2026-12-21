@@ -157,7 +157,7 @@ exception
 end;
 $$;
 
-comment on function public.confirmar_pago is
+comment on function public.confirmar_pago(uuid, text, integer) is
   'Marca un pedido como pagado y descuenta stock en una sola transacción. Idempotente.';
 
 

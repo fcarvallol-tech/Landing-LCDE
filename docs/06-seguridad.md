@@ -28,7 +28,7 @@ niños. El estándar es alto. Todo lo de esta lista es obligatorio, no opcional.
   según el manifiesto que documenta Mercado Pago). Firma inválida → **401, sin procesar**.
 - Después de validar la firma, **consultar la API de MP** por el `payment_id`. El estado real
   viene de esa consulta, nunca del cuerpo de la notificación.
-- **Idempotencia**: `mp_payment_id` con constraint `unique`. Si ya existe, responder 200 y salir.
+- **Idempotencia**: `mp_payment_id` (desde la migración 007, `(pasarela, pago_id)`) con constraint `unique`. Si ya existe, responder 200 y salir.
 - Responder en menos de 22 segundos. El trabajo lento (correos) no debe bloquear el 200.
 - El endpoint del webhook queda fuera de cualquier middleware de autenticación, pero **con**
   rate limiting.

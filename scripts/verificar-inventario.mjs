@@ -1,5 +1,6 @@
 /**
- * Verificación del inventario por componentes (docs/14 §Verificación).
+ * Verificación de la base: inventario por componentes (docs/14 §Verificación,
+ * migración 006) y columnas de pago genéricas (migración 007).
  *
  * Corre las migraciones contra un Postgres DESECHABLE y prueba los 4 casos del
  * doc, más idempotencia, permisos y una ráfaga de webhooks en paralelo. El
@@ -87,11 +88,40 @@ grant execute on function public.confirmar_pago(uuid, text, integer) to service_
 grant execute on function public.devolver_stock(uuid) to service_role;`
 ok(await correrDe(VIEJAS, fs.readdirSync(VIEJAS).sort(), 'base vieja') && (await db.query(v005), true), 'Base "como producción": 001-005 de la versión anterior')
 ok((await q(`select count(*)::int n from productos where stock > 0`))[0].n === 5, 'Esa base tiene 5 productos con stock propio (modelo viejo)')
+// Pedidos históricos con ids de Mercado Pago, para ver que 007 los conserva.
+const historicos = await q(`insert into pedidos (nombre,email,telefono,comuna,direccion,subtotal,costo_envio,total,acepta_terminos,estado,mp_preference_id,mp_payment_id)
+  values ('Antiguo 1','a@ejemplo.cl','+56900000001','Providencia','Calle 1',29990,0,29990,true,'pagado','pref-111','1111111111'),
+         ('Antiguo 2','b@ejemplo.cl','+56900000002','Las Condes','Calle 2',15990,3990,19980,true,'pendiente','pref-222',null),
+         ('Antiguo 3','c@ejemplo.cl','+56900000003','Vitacura','Calle 3',15990,3990,19980,true,'pendiente',null,null)
+  returning id, mp_preference_id, mp_payment_id`)
 ok(await correr(['006_inventario_componentes.sql'], '006'), '006 corre sobre la base existente')
 ok(await correr(['006_inventario_componentes.sql'], '006 bis'), '006 se puede volver a correr (idempotente)')
+ok(await correr(['007_pasarela_generica.sql'], '007'), '007 corre sobre la base existente')
+ok(await correr(['007_pasarela_generica.sql'], '007 bis'), '007 se puede volver a correr (idempotente)')
+ok(await correr(['006_inventario_componentes.sql'], '006 después de 007'), '006 se puede volver a correr después de 007')
+ok(await correr(['005_permisos_funciones.sql'], '005 después de 007'), '005 se puede volver a correr después de 007')
 await q(`update componentes set stock = 7 where id = 'bolso'`)
 ok(await correr(archivos, 'cadena completa'), 'La cadena completa 001→006 se puede volver a correr encima')
 ok((await q(`select stock from componentes where id='bolso'`))[0].stock === 7, 'Volver a correr NO pisa el stock que Felipe ajustó (bolso sigue en 7)')
+
+console.log('\n── Migración 007: columnas de pago sin el nombre de la pasarela')
+const columnas = (await q(`select column_name from information_schema.columns where table_name='pedidos'`)).map(c => c.column_name)
+ok(!columnas.some(c => c.startsWith('mp_')), `pedidos ya no tiene columnas mp_* (${columnas.filter(c => /pago|cobro|pasarela/.test(c)).join(', ')})`)
+const migrados = await q(`select id, pasarela, cobro_id, pago_id from pedidos where id = any($1) order by nombre`, [historicos.map(h => h.id)])
+console.log('   ', JSON.stringify(migrados.map(({ id, ...resto }) => resto)))
+ok(historicos.every(h => { const d = migrados.find(x => x.id === h.id); return d.cobro_id === h.mp_preference_id && d.pago_id === h.mp_payment_id }),
+   'Los ids de los pedidos históricos se conservaron tal cual')
+ok(migrados[0].pasarela === 'mercadopago' && migrados[1].pasarela === 'mercadopago' && migrados[2].pasarela === null,
+   'pasarela = mercadopago donde había algo de MP; null en el pedido que nunca llegó a la pasarela')
+const indices = (await q(`select indexname, indexdef from pg_indexes where tablename='pedidos'`))
+ok(indices.some(i => i.indexname === 'pedidos_pago_unico' && i.indexdef.includes('(pasarela, pago_id)')) && !indices.some(i => i.indexname === 'pedidos_mp_payment_id_unico'),
+   'Índice único por (pasarela, pago_id); el de mp_payment_id ya no está')
+ok((await q(`select to_regprocedure('public.confirmar_pago(uuid, text, integer)') r`))[0].r === null &&
+   (await q(`select to_regprocedure('public.confirmar_pago(uuid, text, text, integer)') r`))[0].r !== null,
+   'Solo existe confirmar_pago(uuid, text, text, integer)')
+let sinPasarela
+try { await q(`update pedidos set pasarela = null where id = $1`, [migrados[0].id]); sinPasarela = 'aceptado' } catch (e) { sinPasarela = e.message }
+ok(sinPasarela.includes('pedidos_pago_con_pasarela'), `Un pago_id sin pasarela se rechaza (${sinPasarela})`)
 
 console.log('\n── Esquema y seguridad')
 const tablas = await q(`select c.relname, c.relrowsecurity rls,
@@ -103,7 +133,7 @@ ok((await q(`select to_regprocedure('public.descontar_stock(text, integer)') r`)
 ok((await q(`select count(*)::int n from producto_componentes`))[0].n === 9, '9 filas de receta')
 const vista = await q(`select reloptions from pg_class where relname='v_disponibilidad'`)
 ok(String(vista[0].reloptions).includes('security_invoker=true'), 'v_disponibilidad es security_invoker')
-for (const f of ['descontar_pedido(uuid)', 'devolver_stock(uuid)', 'confirmar_pago(uuid, text, integer)']) {
+for (const f of ['descontar_pedido(uuid)', 'devolver_stock(uuid)', 'confirmar_pago(uuid, text, text, integer)']) {
   const r = await q(`select p.prosecdef def, p.proacl::text acl from pg_proc p where p.oid = to_regprocedure('public.${f}')`)
   const acl = r[0].acl
   ok(!r[0].def && acl.includes('service_role=X') && !/(^|[{,])=X/.test(acl) && !acl.includes('anon=') && !acl.includes('authenticated='),
@@ -177,7 +207,7 @@ ok(!ev4.ok && ev4.noDisponibles.includes('tradicional'), 'Producto desactivado �
 await q(`update productos set activo=true where id='tradicional'`)
 // Y si igual llegara a pagarse (p. ej. el stock cambió después del checkout):
 const p2 = await crearPedido([['cm', 1], ['im', 1]])
-const r2 = (await q(`select confirmar_pago($1, 'pago-caso2', $2) r`, [p2.id, p2.total]))[0].r
+const r2 = (await q(`select confirmar_pago($1, 'mercadopago', 'pago-caso2', $2) r`, [p2.id, p2.total]))[0].r
 const s2 = await stock()
 const n2 = (await q(`select estado, notas_internas from pedidos where id=$1`, [p2.id]))[0]
 ok(r2 === 'pagado_sin_stock' && s2.juego === 1 && s2.bolso === 5 && s2.reloj === 5,
@@ -212,7 +242,7 @@ for (let ronda = 0; ronda < RONDAS; ronda++) {
   for (const m of mezclas) pedidos.push({ ...(await crearPedido(m)), m })
   const conexiones = await Promise.all(pedidos.map(() => nueva()))
   const resultados = await Promise.all(pedidos.map((p, i) =>
-    conexiones[i].query(`select confirmar_pago($1, $2, $3) r`, [p.id, `rafaga-${ronda}-${i}`, p.total]).then(x => x.rows[0].r, e => { if (e.code === '40P01') deadlocks++; return 'error:' + e.code })))
+    conexiones[i].query(`select confirmar_pago($1, 'mercadopago', $2, $3) r`, [p.id, `rafaga-${ronda}-${i}`, p.total]).then(x => x.rows[0].r, e => { if (e.code === '40P01') deadlocks++; return 'error:' + e.code })))
   await Promise.all(conexiones.map(c => c.end()))
   const s = await stock()
   if (Object.values(s).some(v => v < 0)) negativos++
@@ -229,15 +259,31 @@ console.log('\n── Caso 4: devolver_stock restaura los tres componentes')
 await fijar(9, 6, 8)
 const antes = await stock()
 const p4 = await crearPedido([['gm', 2], ['tradicional', 1], ['reloj', 1]])
-const r4 = (await q(`select confirmar_pago($1, 'pago-caso4', $2) r`, [p4.id, p4.total]))[0].r
+const r4 = (await q(`select confirmar_pago($1, 'mercadopago', 'pago-caso4', $2) r`, [p4.id, p4.total]))[0].r
 const durante = await stock()
 await q(`select devolver_stock($1)`, [p4.id])
 const despues = await stock()
 console.log(`   antes ${JSON.stringify(antes)} → pagado (${r4}) ${JSON.stringify(durante)} → devuelto ${JSON.stringify(despues)}`)
 ok(r4 === 'pagado' && durante.juego === 6 && durante.bolso === 4 && durante.reloj === 5, 'El pago descontó 3 juegos, 2 bolsos y 3 relojes')
 ok(JSON.stringify(antes) === JSON.stringify(despues), 'devolver_stock dejó los tres componentes en sus valores previos')
-ok((await q(`select confirmar_pago($1, 'pago-caso4', $2) r`, [p4.id, p4.total]))[0].r === 'ya_procesado' &&
+ok((await q(`select confirmar_pago($1, 'mercadopago', 'pago-caso4', $2) r`, [p4.id, p4.total]))[0].r === 'ya_procesado' &&
    JSON.stringify(await stock()) === JSON.stringify(despues), 'Webhook repetido → ya_procesado, sin segundo descuento')
+
+console.log('\n── Idempotencia por (pasarela, pago_id)')
+await fijar(10, 10, 10)
+const pa1 = await crearPedido([['tradicional', 1]]), pa2 = await crearPedido([['tradicional', 1]]), pa3 = await crearPedido([['tradicional', 1]])
+const rMismo = (await q(`select confirmar_pago($1, 'mercadopago', '999', $2) r`, [pa1.id, pa1.total]))[0].r
+const rMismoBis = (await q(`select confirmar_pago($1, 'mercadopago', '999', $2) r`, [pa1.id, pa1.total]))[0].r
+const rOtroPedido = (await q(`select confirmar_pago($1, 'mercadopago', '999', $2) r`, [pa2.id, pa2.total]))[0].r
+const rOtraPasarela = (await q(`select confirmar_pago($1, 'otra', '999', $2) r`, [pa3.id, pa3.total]))[0].r
+ok(rMismo === 'pagado' && rMismoBis === 'ya_procesado', `Mismo pago dos veces → ${rMismo}, ${rMismoBis}`)
+ok(rOtroPedido === 'pago_de_otro_pedido', `El mismo pago de la misma pasarela en otro pedido → ${rOtroPedido}`)
+ok(rOtraPasarela === 'pagado', `El mismo número de pago en OTRA pasarela no choca → ${rOtraPasarela}`)
+ok((await stock()).juego === 8, 'Se descontaron 2 juegos (pa1 y pa3), no 3 ni 4')
+let nulo
+try { await q(`select confirmar_pago($1, null, '1', 1)`, [pa2.id]); nulo = 'aceptado' } catch (e) { nulo = `${e.code} ${e.message}` }
+ok(nulo.startsWith('22004'), `Sin pasarela → error, no "pagado_sin_stock" (${nulo})`)
+ok((await q(`select estado from pedidos where id=$1`, [pa2.id]))[0].estado === 'pendiente', 'Y el pedido sigue pendiente')
 
 await db.end()
 fs.rmSync(VIEJAS, { recursive: true, force: true })

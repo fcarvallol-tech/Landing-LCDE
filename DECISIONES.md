@@ -395,3 +395,92 @@ Ninguna contradice `docs/`; donde hubo ambigüedad, elegí la opción razonable 
 - **El stock por producto que había en producción no se migra a componentes.** No hay forma
   correcta de deducir piezas desde packs; el 006 carga los números provisorios del doc
   (20/10/12) y Felipe los corrige en el panel.
+
+## Botón de pago y pasarela detrás de una interfaz (diciembre de 2026)
+
+### Botón
+
+- **"Pagar con tarjeta"**, y debajo, en el texto chico gris que ya existía: "Procesado por
+  Mercado Pago" + "Nunca vemos ni guardamos los datos de tu tarjeta." Se reemplazó la línea
+  "El pago ocurre en el entorno seguro de Mercado Pago": decía lo mismo que la nueva con más
+  palabras. Sin cambios de diseño: mismas clases y mismo lugar.
+- El nombre de la pasarela sale de `src/lib/pagos/pasarela.ts`, así que al cambiar de pasarela
+  el texto cambia solo. El botón lo anuncia por `aria-describedby`.
+- **No se tocaron** los otros textos que nombran a Mercado Pago (franja de confianza, "Cómo
+  funciona", FAQ, descripción del sitio, términos y privacidad): no eran parte del pedido.
+  Al cambiar de pasarela sí hay que cambiarlos (ver abajo).
+
+### Pasarela de pago detrás de una interfaz
+
+- **La interfaz** está en `src/lib/pagos/tipos.ts` (`ProveedorPago`): `crearCobro`,
+  `verificarNotificacion` y `traducirEstado`. Nada más.
+- **"Verificar" incluye consultar el pago a la API de la pasarela.** El estado nunca sale del
+  cuerpo de la notificación (docs/06 §3), y cada pasarela autentica distinto: Mercado Pago
+  firma la notificación; Flow no firma, manda un token que hay que consultar con la API
+  firmada. Por eso la verificación devuelve el pago ya consultado (`pedidoId`, `pagoId`,
+  estado crudo, monto, moneda) o `invalida` (→ 401) o `ignorar` (→ 200). Si la consulta falla,
+  lanza y el webhook responde 500 para que la pasarela reintente.
+- **`traducirEstado` devuelve uno de: pagado, pendiente, rechazado, cancelado, otro.** `otro`
+  (devoluciones, contracargos) no cambia el pedido y queda en el log, igual que antes.
+- **Fuera de la pasarela, sin cambios de comportamiento:** registro del pedido (`datos.ts`),
+  idempotencia, control de monto, descuento atómico y `pagado_sin_stock` (`confirmar_pago` en
+  Postgres), moneda CLP, correos y rate limiting (`/api/webhooks/[pasarela]/route.ts`).
+- **Las URLs las arma el checkout, no la pasarela**: retorno (`/pago/exito|pendiente|error`) y
+  notificación (`/api/webhooks/<id>`). La pasarela no conoce las rutas del sitio.
+- **El webhook es `/api/webhooks/[pasarela]`**: para Mercado Pago la URL sigue siendo
+  exactamente `/api/webhooks/mercadopago`, así que no hay que tocar nada en su panel y las
+  preferencias que ya estaban creadas siguen notificando bien. Una pasarela que no existe da
+  404. Todas las registradas reciben notificaciones aunque no sean la activa, para que un
+  cambio de pasarela no deje huérfanos los pagos en curso de la anterior.
+- **Mercado Pago ahora comprueba que la preferencia sume exactamente el total del pedido**
+  antes de crearla. Antes calzaba por construcción; ahora que el total viaja aparte, se
+  verifica en vez de suponerlo.
+- **Migración 007** (`supabase/migrations/007_pasarela_generica.sql`): `mp_payment_id` →
+  `pago_id`, `mp_preference_id` → `cobro_id` (RENAME: los datos no se mueven) y columna
+  nueva `pasarela`, que queda en `'mercadopago'` para todo pedido que ya tenía algo de MP.
+  - La idempotencia pasa a ser por **(pasarela, pago_id)**: dos pasarelas pueden usar el mismo
+    número de pago. Un `pago_id` sin pasarela lo rechaza un `check`.
+  - `confirmar_pago` cambia de firma (recibe `p_pasarela`), así que la vieja se borra.
+  - **Hay que correrla antes de publicar este código**: el código nuevo ya usa los nombres
+    nuevos. Si se publica primero, el checkout falla al guardar el cobro (el pedido queda
+    guardado y la persona ve el mensaje de escribir por WhatsApp) y el webhook falla con 500
+    hasta que se corra (Mercado Pago reintenta, así que no se pierden pagos).
+- **001, 002, 005 y 006 se tocaron para poder volver a correr la cadena completa después del
+  007**: el índice y el comentario de `mp_payment_id` (001) quedan bajo un `if`, el comentario
+  de `confirmar_pago` (002, 006) lleva la firma explícita (con dos versiones de la función,
+  sin firma es ambiguo; lo pilló la prueba), los permisos del 005 se dan solo a las funciones
+  que existen, y el 006 borra la `confirmar_pago` vieja si el 007 ya corrió.
+- **`marcarEstado` ya no recibe un id de pago**: nadie se lo pasaba.
+- `obtenerPedidoPorPaymentId` se eliminó: no se usaba en ninguna parte.
+
+### Agregar Flow (lo que habría que escribir)
+
+1. **`src/lib/pagos/flow.ts`**, que exporta `flow: ProveedorPago`:
+   - `crearCobro`: `POST /payment/create` con `commerceOrder = pedidoId`, `subject`,
+     `amount = total`, `currency = 'CLP'`, `email`, `urlConfirmation = urls.notificacion` y
+     `urlReturn`. Todos los parámetros van firmados con HMAC-SHA256 usando la secret key.
+     Devuelve `{ cobroId: token, urlPago: url + '?token=' + token }`.
+   - `verificarNotificacion`: Flow manda `token` por POST como formulario
+     (`application/x-www-form-urlencoded`) y no firma la notificación. Leer el token del cuerpo;
+     sin token → `invalida`. Consultar `GET /payment/getStatus` (firmado) → si Flow no lo
+     conoce → `ignorar`; si no → `{ pedidoId: commerceOrder, pagoId: String(flowOrder),
+     estadoPasarela: String(status), monto: amount, moneda: currency }`. La autenticidad la
+     da que la consulta la firmamos nosotros con nuestra clave.
+   - `traducirEstado`: `1` pendiente, `2` pagado, `3` rechazado, `4` cancelado, resto `otro`.
+2. **`src/lib/pagos/pasarela.ts`**: sumar `flow: { nombre: 'Flow' }` a `PASARELAS` y, para
+   cambiar de pasarela, poner `PASARELA_ACTIVA = 'flow'`.
+3. **`src/lib/pagos/index.ts`**: una línea en el registro, `flow: flow`.
+4. **`src/lib/env.ts`**: `FLOW_API_KEY`, `FLOW_SECRET_KEY` y la URL de la API (sandbox o
+   producción). Hoy `MP_ACCESS_TOKEN` y `MP_WEBHOOK_SECRET` son obligatorias; al activar Flow
+   pasan a opcionales (mientras queden pagos de MP en curso conviene dejarlas puestas).
+5. **El retorno de Flow es un POST** a `urlReturn` con el token, no un GET con parámetros como
+   el de MP. `/pago/exito` es una página: hay que darle a Flow una `urlReturn` que acepte POST
+   (p. ej. un route handler `/pago/retorno` que redirija con 303 a `/pago/exito?pedido=…`),
+   o pasarle una URL que ya lleve `?pedido=`. Es el único punto donde Flow no calza 1:1.
+6. **Textos**: franja de confianza, "Cómo funciona", FAQ (`contenido.ts`), descripción del
+   sitio (`sitio.ts`), términos y privacidad nombran a Mercado Pago. Los legales sobre todo:
+   la política de privacidad debe nombrar al procesador real.
+7. **CSP** (`src/proxy.ts`): tiene dominios de Mercado Pago en `connect-src`, `frame-src` y
+   `form-action`. La redirección al pago es una navegación normal y no la cubre CSP, así que
+   probablemente no haga falta sumar Flow; si se usa un widget o un iframe, sí.
+8. **Nada en la base**: la 007 ya deja `pasarela`, `cobro_id` y `pago_id` genéricos.

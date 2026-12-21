@@ -56,8 +56,8 @@ src/
     pago/exito|pendiente|error/   Retorno de Mercado Pago
     admin/                        Login y panel de pedidos
     api/
-      checkout/                   Crea pedido + preferencia de pago
-      webhooks/mercadopago/       Confirma el pago
+      checkout/                   Crea pedido + cobro en la pasarela
+      webhooks/[pasarela]/        Confirma el pago (hoy /api/webhooks/mercadopago)
       pedido/[id]/                Estado de un pedido (para la página de retorno)
       admin/                      Login, acciones y exportación CSV
     og/                           Imagen para compartir, generada
@@ -91,7 +91,9 @@ docs/                             Contexto del proyecto (fuente de verdad)
 3. **El webhook valida la firma y es idempotente.** HMAC-SHA256 sobre el manifiesto oficial de
    Mercado Pago; después consulta la API por el estado real, nunca confía en el cuerpo de la
    notificación. La confirmación ocurre dentro de una transacción de Postgres con `for update`
-   y un índice único sobre `mp_payment_id`.
+   y un índice único sobre `(pasarela, pago_id)`.
+   La pasarela es intercambiable: `src/lib/pagos/` define la interfaz y Mercado Pago es una
+   implementación (`DECISIONES.md` §"Pasarela de pago detrás de una interfaz").
 4. **El stock se descuenta solo cuando el pago está confirmado**, de forma atómica, dentro de
    `confirmar_pago()` → `descontar_pedido()`. Al crear la preferencia se valida disponibilidad
    pero no se descuenta.
