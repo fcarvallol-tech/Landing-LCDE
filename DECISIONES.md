@@ -514,3 +514,8 @@ hijo. **No volver a usarlos en ningún texto visible**, tampoco en anuncios ni e
 - **La imagen para compartir sigue en `/og/<id>`**: nadie ve esa URL.
 - **Este archivo y `docs/` se actualizaron a los nombres nuevos**, también en lo escrito antes
   del cambio. Esta tabla es el único lugar donde quedan los antiguos.
+- **El subtítulo de la portada tampoco habla de nivel.** Decía "para empezar en serio", el último
+  resto del encuadre competitivo: le sugería al comprador que esto es para jugadores de verdad.
+  Ahora dice **"Packs de ajedrez para regalar y jugar en casa, desde $15.990."**: el qué y el
+  dónde. Se mantuvo el precio de entrada al final, que ya estaba. Mismo texto en
+  `docs/07-copy-y-contenido.md` (sección D), para que no vuelva el anterior.

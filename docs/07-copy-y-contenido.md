@@ -107,7 +107,7 @@ de despacho gratis. En mobile, barra sticky inferior con total y botón.
 - *"Regálale un juego. Entrégale una forma de pensar."*
 
 Subtítulo tipo:
-> Packs de ajedrez para empezar en serio, desde $15.990. Los entregamos personalmente en
+> Packs de ajedrez para regalar y jugar en casa, desde $15.990. Los entregamos personalmente en
 > la zona oriente de Santiago.
 
 CTA primario: **"Ver los packs"** / **"Comprar ahora"**

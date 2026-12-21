@@ -83,7 +83,7 @@ export function Hero({ titular }: { titular: Titular }) {
           </h1>
 
           <p className="medida mt-3 text-base leading-relaxed text-[var(--color-crema)]/80 sm:mt-4 sm:text-lg">
-            Packs de ajedrez para empezar en serio, desde {formatearPrecio(15990)}.
+            Packs de ajedrez para regalar y jugar en casa, desde {formatearPrecio(15990)}.
           </p>
 
           <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
