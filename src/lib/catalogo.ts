@@ -12,8 +12,16 @@ export const IDS_PRODUCTO = ['tradicional', 'cm', 'im', 'gm', 'reloj'] as const
 export type IdProducto = (typeof IDS_PRODUCTO)[number]
 
 export type Producto = {
+  /** Clave interna: base, recetas, pedidos y nombres de las fotos. No cambia nunca. */
   id: IdProducto
+  /**
+   * Nombre visible: dice qué permite hacer el pack. Sin títulos de ajedrez
+   * (maestro, etc.): quien compra es un papá o una mamá, no un jugador
+   * (DECISIONES.md, "Nombres de los packs").
+   */
   nombre: string
+  /** Lo que va en la URL de la ficha: /comprar/<slug>. */
+  slug: string
   /** Bajada corta, para los lugares donde cabe una frase. */
   resumen: string
   /** Qué trae, en una línea corta. Es lo único que dice la card (docs/12 §5). */
@@ -34,42 +42,46 @@ export type Producto = {
 export const CATALOGO: Record<IdProducto, Producto> = {
   tradicional: {
     id: 'tradicional',
-    nombre: 'Pack Tradicional',
-    resumen: 'El punto de partida. Tablero y piezas para aprender jugando.',
+    nombre: 'Pack Esencial',
+    slug: 'pack-esencial',
+    resumen: 'Todo lo que hace falta para empezar a jugar. Si es su primer ajedrez, parte por acá.',
     trae: 'Tablero y piezas',
     contenido: ['Tablero de ajedrez', 'Juego completo de piezas'],
     precio: 15990,
     edadMin: 5,
     orden: 1,
-    alt: 'Pack Tradicional: tablero de ajedrez con su juego completo de piezas',
+    alt: 'Pack Esencial: tablero de ajedrez con su juego completo de piezas',
   },
   cm: {
     id: 'cm',
-    nombre: 'Pack CM · Candidato a Maestro',
-    resumen: 'El juego completo más un bolso para llevarlo a todas partes.',
+    nombre: 'Pack Portátil',
+    slug: 'pack-portatil',
+    resumen: 'El juego completo con su bolso, para jugar en la casa, donde los abuelos o de vacaciones.',
     trae: 'Tablero, piezas y bolso',
     contenido: ['Tablero de ajedrez', 'Juego completo de piezas', 'Bolso para transportarlo'],
     precio: 29990,
     edadMin: 6,
     orden: 2,
     etiqueta: 'mas-elegido',
-    alt: 'Pack CM: juego de ajedrez completo junto a su bolso de transporte',
+    alt: 'Pack Portátil: juego de ajedrez completo junto a su bolso de transporte',
   },
   im: {
     id: 'im',
-    nombre: 'Pack IM · Maestro Internacional',
-    resumen: 'Con reloj: acá empiezan las partidas de verdad.',
+    nombre: 'Pack Desafío',
+    slug: 'pack-desafio',
+    resumen: 'Con reloj, los dos juegan contra el tiempo: el mismo ajedrez, un desafío nuevo. Ideal si ya conoce las reglas.',
     trae: 'Tablero, piezas y reloj',
     contenido: ['Tablero de ajedrez', 'Juego completo de piezas', 'Reloj de ajedrez'],
     precio: 39990,
     edadMin: 8,
     orden: 3,
-    alt: 'Pack IM: juego de ajedrez completo junto a un reloj de ajedrez',
+    alt: 'Pack Desafío: juego de ajedrez completo junto a un reloj de ajedrez',
   },
   gm: {
     id: 'gm',
-    nombre: 'Pack GM · Gran Maestro',
-    resumen: 'Todo lo que necesita un jugador de club. El regalo grande.',
+    nombre: 'Pack Completo',
+    slug: 'pack-completo',
+    resumen: 'No le falta nada: reloj para ponerle tiempo a la partida y bolso para llevarla donde quieran.',
     trae: 'Tablero, piezas, reloj y bolso',
     contenido: [
       'Tablero de ajedrez',
@@ -81,12 +93,13 @@ export const CATALOGO: Record<IdProducto, Producto> = {
     edadMin: 8,
     orden: 4,
     etiqueta: 'tope-de-gama',
-    alt: 'Pack GM: juego de ajedrez completo con reloj y bolso de transporte',
+    alt: 'Pack Completo: juego de ajedrez completo con reloj y bolso de transporte',
   },
   reloj: {
     id: 'reloj',
     nombre: 'Reloj de ajedrez',
-    resumen: 'El mismo reloj de los packs IM y GM, en su cajita. Regalo perfecto.',
+    slug: 'reloj-de-ajedrez',
+    resumen: 'El mismo reloj del Pack Desafío y el Pack Completo. Buen regalo si en la casa ya hay tablero.',
     trae: 'Reloj de ajedrez en su cajita',
     contenido: ['Reloj de ajedrez', 'Cajita original'],
     precio: 24990,
@@ -103,6 +116,16 @@ export const PRODUCTOS: Producto[] = IDS_PRODUCTO.map((id) => CATALOGO[id]).sort
 
 export function esIdProducto(valor: unknown): valor is IdProducto {
   return typeof valor === 'string' && (IDS_PRODUCTO as readonly string[]).includes(valor)
+}
+
+/** La ficha de un producto. Todo enlace a /comprar sale de acá. */
+export function rutaProducto(id: IdProducto): string {
+  return `/comprar/${CATALOGO[id].slug}`
+}
+
+/** De la URL al id interno. `null` si el slug no es de ningún producto. */
+export function idPorSlug(slug: string): IdProducto | null {
+  return IDS_PRODUCTO.find((id) => CATALOGO[id].slug === slug) ?? null
 }
 
 /** Formato chileno: $29.990. Sin decimales, punto como separador de miles. */

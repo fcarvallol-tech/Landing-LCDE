@@ -187,7 +187,7 @@ ok(JSON.stringify(d1) === JSON.stringify({ cm: 0, gm: 0, im: 3, reloj: 5, tradic
    (d1.tradicional === 3 && d1.cm === 0 && d1.im === 3 && d1.gm === 0 && d1.reloj === 5),
    'tradicional 3, cm 0, im 3, gm 0, reloj 5')
 
-console.log('\n── Caso 2: carrito 1 CM + 1 IM con juego=1')
+console.log('\n── Caso 2: carrito 1 Portátil + 1 Desafío con juego=1')
 await fijar(1, 5, 5)
 const d2 = await disp()
 const viejo = [['cm', 1], ['im', 1]].every(([id, n]) => d2[id] >= n)
@@ -197,10 +197,10 @@ console.log('   evaluarCarrito →', JSON.stringify(ev))
 ok(!ev.ok && ev.componentes.length === 1 && ev.componentes[0].id === 'juego' && ev.componentes[0].necesita === 2 && ev.componentes[0].hay === 1,
    'Rechazado: necesita 2 juegos, hay 1')
 const ev2 = await carritoServidor([{ id: 'cm', cantidad: 1 }, { id: 'reloj', cantidad: 1 }])
-ok(ev2.ok, 'Control: 1 CM + 1 reloj con juego=1 sí pasa')
+ok(ev2.ok, 'Control: 1 Portátil + 1 reloj con juego=1 sí pasa')
 const ev3 = await carritoServidor([{ id: 'gm', cantidad: 2 }, { id: 'reloj', cantidad: 4 }])
 ok(!ev3.ok && ev3.componentes.map(c => `${c.id}:${c.necesita}/${c.hay}`).join() === 'juego:2/1,reloj:6/5',
-   `2 GM + 4 relojes con juego=1, reloj=5 → faltan ${ev3.componentes.map(c => `${c.id} ${c.necesita}/${c.hay}`).join(', ')}`)
+   `2 Completo + 4 relojes con juego=1, reloj=5 → faltan ${ev3.componentes.map(c => `${c.id} ${c.necesita}/${c.hay}`).join(', ')}`)
 await q(`update productos set activo=false where id='tradicional'`)
 const ev4 = await carritoServidor([{ id: 'tradicional', cantidad: 1 }])
 ok(!ev4.ok && ev4.noDisponibles.includes('tradicional'), 'Producto desactivado → rechazado')

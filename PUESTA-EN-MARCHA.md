@@ -125,6 +125,9 @@ Otra vez: **New query** → pegar → **Run** → *Success*.
 
 Lo mismo con `supabase/migrations/003_seed.sql`. El stock no se carga acá: va en el paso 2.5.
 
+> Si ya lo habías corrido cuando los packs tenían los nombres antiguos, **córrelo de nuevo**:
+> actualiza los nombres. No toca los pedidos, el stock ni qué productos están activos.
+
 ### 2.4 — Agregar la columna de campañas
 
 Lo mismo con `supabase/migrations/004_campana.sql`. Agrega a los pedidos una columna que anota
@@ -451,7 +454,7 @@ select id, stock from componentes order by id;
 ```
 
 Las piezas del pack que compraste tienen que tener **una unidad menos** cada una (por ejemplo,
-un Pack CM baja un juego y un bolso). Si bajaron, significa que toda la cadena funciona.
+un Pack Portátil baja un juego y un bolso). Si bajaron, significa que toda la cadena funciona.
 
 ### 7.4 — Limpia el pedido de prueba
 
@@ -531,7 +534,7 @@ página pública se actualiza sola dentro del minuto.
 
 Debajo hay una tabla que no se edita: **cuántos packs salen** de cada uno con esas piezas. Cada
 pack queda limitado por la pieza que menos tienes. Mientras escribes, la tabla te muestra con
-una flecha cómo quedaría si guardas (por ejemplo, si bajas los bolsos a 2, el CM y el GM
+una flecha cómo quedaría si guardas (por ejemplo, si bajas los bolsos a 2, el Portátil y el Completo
 quedan en 2).
 
 Qué pasa según cuántos salen de cada producto:
@@ -540,8 +543,8 @@ Qué pasa según cuántos salen de cada producto:
 - **1 a 5** → sale la etiqueta roja "Últimas N unidades".
 - **más de 5** → no se muestra ningún número.
 
-Si te quedas sin relojes, el IM, el GM y el reloj suelto se agotan solos; el Tradicional y el
-CM siguen a la venta.
+Si te quedas sin relojes, el Desafío, el Completo y el reloj suelto se agotan solos; el Esencial y el
+Portátil siguen a la venta.
 
 ### Descargar el CSV
 
@@ -577,7 +580,7 @@ Lee `public/productos/README.md`, pero en resumen:
   calidad de la cámara: cinco fotos mediocres con el mismo fondo se ven mucho más profesionales
   que cinco fotos buenas con fondos distintos.
 - Encuadre **cuadrado**, con aire alrededor.
-- **Muestra todo lo que trae el pack.** Si el Pack CM incluye bolso, el bolso tiene que salir en
+- **Muestra todo lo que trae el pack.** Si el Pack Portátil incluye bolso, el bolso tiene que salir en
   la foto.
 
 ### Cómo subirlas
@@ -586,10 +589,10 @@ Lee `public/productos/README.md`, pero en resumen:
 
    | Archivo | Producto |
    |---|---|
-   | `tradicional.jpg` | Pack Tradicional |
-   | `cm.jpg` | Pack CM |
-   | `im.jpg` | Pack IM |
-   | `gm.jpg` | Pack GM |
+   | `tradicional.jpg` | Pack Esencial |
+   | `cm.jpg` | Pack Portátil |
+   | `im.jpg` | Pack Desafío |
+   | `gm.jpg` | Pack Completo |
    | `reloj.jpg` | Reloj de ajedrez |
 
 2. Si tienes más de una foto de algo, agrégalas como `cm-2.jpg`, `cm-3.jpg`, etc.

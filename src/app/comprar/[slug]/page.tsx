@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { obtenerEstadoProductos } from '@/lib/datos'
-import { CATALOGO, IDS_PRODUCTO, esIdProducto, formatearPrecio } from '@/lib/catalogo'
+import { CATALOGO, PRODUCTOS, formatearPrecio, idPorSlug, rutaProducto } from '@/lib/catalogo'
 import { calcularEnvio } from '@/lib/precios'
 import { ENVIO_GRATIS_DESDE } from '@/lib/logistica'
 import { NEGOCIO } from '@/lib/negocio'
@@ -14,7 +14,10 @@ import { PieDePagina } from '@/components/PieDePagina'
 import { PantallaCompra } from '@/components/PantallaCompra'
 
 /**
- * /comprar/[id] — ficha de producto + compra (docs/12 §4 y docs/13 §2).
+ * /comprar/[slug] — ficha de producto + compra (docs/12 §4 y docs/13 §2).
+ *
+ * El slug es legible (/comprar/pack-portatil); el id interno (`cm`) no sale en
+ * la URL. Si llega el id viejo, next.config.ts redirige al slug con 301.
  *
  * Una por producto, pre-generadas en el build y revalidadas cada 60 segundos,
  * igual que la portada: el stock que se ve es el del último minuto. Igual
@@ -29,29 +32,29 @@ export const revalidate = 60
 export const dynamicParams = false
 
 export function generateStaticParams() {
-  return IDS_PRODUCTO.map((id) => ({ id }))
+  return PRODUCTOS.map(({ slug }) => ({ slug }))
 }
 
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{ id: string }>
+  params: Promise<{ slug: string }>
 }): Promise<Metadata> {
-  const { id } = await params
-  if (!esIdProducto(id)) return {}
+  const id = idPorSlug((await params).slug)
+  if (!id) return {}
   const producto = CATALOGO[id]
   const precio = formatearPrecio(producto.precio)
   const titulo = `${producto.nombre} · ${precio}`
   const despacho =
     calcularEnvio(producto.precio) === 0 ? 'Despacho gratis.' : `Despacho gratis desde ${formatearPrecio(ENVIO_GRATIS_DESDE)}.`
   const descripcion = `${producto.trae}, ${precio}. ${producto.resumen} Entrega personal en Santiago oriente. ${despacho}`
-  const url = `${SITIO_URL}/comprar/${id}`
+  const url = `${SITIO_URL}${rutaProducto(id)}`
   const imagen = { url: `/og/${id}`, width: 1200, height: 630, alt: producto.alt }
 
   return {
     title: titulo,
     description: descripcion,
-    alternates: { canonical: `/comprar/${id}` },
+    alternates: { canonical: rutaProducto(id) },
     openGraph: {
       type: 'website',
       locale: 'es_CL',
@@ -70,9 +73,9 @@ export async function generateMetadata({
   }
 }
 
-export default async function PaginaComprar({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params
-  if (!esIdProducto(id)) notFound()
+export default async function PaginaComprar({ params }: { params: Promise<{ slug: string }> }) {
+  const id = idPorSlug((await params).slug)
+  if (!id) notFound()
 
   const stock = await obtenerEstadoProductos()
 

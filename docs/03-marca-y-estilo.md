@@ -19,7 +19,7 @@ nada de neón, nada de "startup". Piensa en cuero, madera, papel grueso, tinta.
   --lcde-terracota:       #A8452C; /* color principal: botones, acentos, links */
   --lcde-terracota-osc:   #7C2F1D; /* hover / pressed */
   --lcde-rojo:            #C1121F; /* acento de urgencia: badges, "últimas unidades" */
-  --lcde-dorado:          #C08A2E; /* premium: Pack GM, detalles, líneas divisorias */
+  --lcde-dorado:          #C08A2E; /* premium: Pack Completo, detalles, líneas divisorias */
 
   /* Tinta */
   --lcde-carbon:       #1E1A17; /* texto principal y fondos oscuros */
@@ -39,7 +39,7 @@ nada de neón, nada de "startup". Piensa en cuero, madera, papel grueso, tinta.
   ajedrez o para la franja de despacho. El contraste es lo que hace que la página no se vea plana.
 - Botones primarios: fondo `--lcde-terracota`, texto crema, radio 8px, sin sombra difusa;
   sombra dura tipo offset (`box-shadow: 3px 3px 0 var(--lcde-carbon)`) para el look "block".
-- El dorado se reserva para el Pack GM y detalles. Si el dorado está en todas partes, deja de
+- El dorado se reserva para el Pack Completo y detalles. Si el dorado está en todas partes, deja de
   significar algo.
 - El rojo solo para urgencia real (stock bajo). Nunca para decorar.
 

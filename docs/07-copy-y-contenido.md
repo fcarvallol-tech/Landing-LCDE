@@ -83,7 +83,7 @@ pequeña; incluir la fuente **suma** confianza, no resta.
    Pago seguro con Mercado Pago · Coordinación por WhatsApp.
 3. **Por qué el ajedrez** — Sección oscura, los 5 bloques de beneficios con su fuente.
 4. **Los packs** — Las 4 cajas + el reloj suelto. Cards con foto, contenido, edad, precio,
-   badge de stock, botón. Pack CM marcado "Más elegido", Pack GM con acento dorado.
+   badge de stock, botón. Pack Portátil marcado "Más elegido", Pack Completo con acento dorado.
 5. **Cómo funciona** — 3 pasos: Eliges tu pack → Pagas seguro con Mercado Pago →
    Te escribimos por WhatsApp y te lo llevamos.
 6. **Datos curiosos** — Franja liviana con 3–4 tarjetas de la sección B.
@@ -135,13 +135,13 @@ datos de tu tarjeta: el pago ocurre en el entorno seguro de Mercado Pago.
 
 **Mi hijo nunca ha jugado. ¿Sirve igual?**
 Sí. El ajedrez se aprende jugando y las reglas básicas se explican en una tarde.
-El Pack Tradicional está pensado exactamente para eso.
+El Pack Esencial está pensado exactamente para eso.
 
 **Yo tampoco sé jugar. ¿Es un problema?**
 No. Aprender juntos es probablemente la mejor parte.
 
 **¿Desde qué edad?**
-Desde los 5 años para el Pack Tradicional. Los packs con reloj funcionan mejor desde los 8.
+Desde los 5 años para el Pack Esencial. Los packs con reloj funcionan mejor desde los 8.
 
 **¿Puedo comprar el reloj por separado?**
 Sí. Viene en su cajita, a $24.990.

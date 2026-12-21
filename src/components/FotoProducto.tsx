@@ -8,7 +8,7 @@ import type { Producto } from '@/lib/catalogo'
  *
  * Llena el contenedor que la envuelve (que pone el tamaño y el borde). Apenas
  * Felipe deja `public/productos/<id>.jpg` y hace push, el build la detecta y
- * aparece sola; hasta entonces se dibuja la pieza del nivel del pack sobre una
+ * aparece sola; hasta entonces se dibuja la pieza del pack sobre una
  * marca de agua de tablero (peón → alfil → caballo → rey).
  */
 export function FotoProducto({

@@ -10,7 +10,7 @@ import { ENVIO_GRATIS_DESDE } from '@/lib/logistica'
  *  - Si ya hay despacho gratis, nada.
  *  - Si en la compra todavía no hay un reloj, el reloj: es el complemento
  *    natural de los packs sin reloj, y con cualquiera de ellos cruza $39.990.
- *  - Si ya hay reloj (Pack IM, Pack GM o el reloj suelto), el Pack Tradicional:
+ *  - Si ya hay reloj (Pack Desafío, Pack Completo o el reloj suelto), el Pack Esencial:
  *    un segundo tablero es lo único que tiene sentido sumar.
  *  - Nunca algo agotado ni algo que ya está en la compra.
  */

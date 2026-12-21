@@ -67,7 +67,7 @@ separado, boleta, y regalo.
 
 ---
 
-## 2. Convertir `/comprar/[id]` en ficha de producto + compra
+## 2. Convertir `/comprar/[slug]` en ficha de producto + compra
 
 Es el único lugar donde sí vale la pena "más página". No es un menú: es profundidad
 donde el comprador ya mostró intención.

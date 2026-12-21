@@ -109,7 +109,7 @@ Página nueva, mismo sistema visual, mismo checkout, mismo stock.
   - Superficie de goma tipo mousepad, piezas de plástico
   - Se enrolla
   Enmarcarlas como **prueba de que no es un juguete**, no como requisito de torneo.
-- Destacar el **Pack IM** (juego + reloj), que es el que más compra este público, y el
+- Destacar el **Pack Desafío** (juego + reloj), que es el que más compra este público, y el
   reloj suelto.
 - Usar `public/jugando-adulto.jpg` y `public/medidas.jpg` cuando existan.
 - `noindex` no: esta página sí se indexa, con sus propios metadatos.

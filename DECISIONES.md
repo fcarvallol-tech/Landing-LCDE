@@ -68,9 +68,9 @@ Ninguna contradice `docs/`; donde hubo ambigüedad, elegí la opción razonable 
   Reemplazada en el rediseño: ver abajo.
 - **El titular es "Ajedrez… una herramienta para la vida"**, elegido de la
   lista autorizada de `docs/07 §D`. No inventé uno nuevo.
-- **Las piezas de ajedrez suben de rango junto con el pack**: peón para el Tradicional, alfil
-  para el CM, caballo para el IM, rey para el GM. Es la promesa del naming CM→IM→GM dicha sin
-  texto, y sirve como ilustración mientras no haya fotos.
+- **Cada pack tiene su pieza de ajedrez**: peón para el Esencial, alfil para el Portátil, caballo
+  para el Desafío, rey para el Completo. Los distingue de un vistazo, de menos a más
+  contenido, y sirve como ilustración mientras no haya fotos.
 - **Las fotos se detectan en el build**, no en cada visita. `scripts/escanear-fotos.mjs` corre
   antes de `next build` y genera `src/lib/fotos-generadas.ts`. Motivo: leer el disco en cada
   render no es fiable en Vercel. Consecuencia práctica para Felipe: subir una foto y hacer push
@@ -128,16 +128,16 @@ Ninguna contradice `docs/`; donde hubo ambigüedad, elegí la opción razonable 
 
 ### Tarjetas y compra directa
 
-- **La compra directa es una página (`/comprar/[id]`), no un panel encima de la portada.** Así
+- **La compra directa es una página (`/comprar/[slug]`), no un panel encima de la portada.** Así
   el botón "atrás" del celular funciona como la gente espera, y el formulario se ve sin scroll
   en desktop. Se pre-genera en el build y se revalida cada 60 s, igual que la portada.
 - **La compra directa no toca el carrito.** Lo que se elige ahí no se mezcla con lo que la
   persona haya ido juntando, ni lo borra al pagar.
 - **El upsell sigue una regla única** (`src/lib/sugerencia.ts`): si a la compra le falta un
-  reloj, se sugiere el reloj; si ya trae uno (Pack IM, Pack GM o el reloj suelto), se sugiere el
-  Pack Tradicional. Sugerir un segundo reloj a quien compra el Pack IM no tiene sentido.
+  reloj, se sugiere el reloj; si ya trae uno (Pack Desafío, Pack Completo o el reloj suelto), se sugiere el
+  Pack Esencial. Sugerir un segundo reloj a quien compra el Pack Desafío no tiene sentido.
 - **El umbral de despacho gratis bajó de $40.000 a $39.990** (pedido de Felipe), para que el
-  Pack IM califique solo y no reciba un upsell por diez pesos de diferencia. Los textos de la
+  Pack Desafío califique solo y no reciba un upsell por diez pesos de diferencia. Los textos de la
   página salen de `ENVIO_GRATIS_DESDE` (`src/lib/logistica.ts`) salvo la FAQ y la descripción
   para buscadores, que se actualizaron a mano.
 - **Sin selector de cantidad en la compra directa.** Casi nadie compra dos de lo mismo; quien
@@ -145,11 +145,11 @@ Ninguna contradice `docs/`; donde hubo ambigüedad, elegí la opción razonable 
 - **El carrito sigue accesible desde cada tarjeta** con un enlace discreto bajo el botón ("o
   agrégalo al carrito"), además del ícono del encabezado.
 - **Una sola etiqueta por tarjeta**, en este orden de prioridad: Agotado → Últimas N unidades
-  → Más elegido. Se quitó "Tope de gama" del Pack GM (`docs/12 §5` solo nombra las otras dos);
-  el GM conserva su borde dorado.
+  → Más elegido. Se quitó "Tope de gama" del Pack Completo (`docs/12 §5` solo nombra las otras dos);
+  el Completo conserva su borde dorado.
 - **"Despacho gratis incluido" va junto al precio, no en la fila de etiquetas de arriba.** Se
   calcula con `calcularEnvio()` (la misma función con que cobra el servidor), así que sigue
-  sola a `ENVIO_GRATIS_DESDE`: hoy la llevan el Pack IM y el Pack GM. Es un dato del precio, no
+  sola a `ENVIO_GRATIS_DESDE`: hoy la llevan el Pack Desafío y el Pack Completo. Es un dato del precio, no
   urgencia ni marketing, por eso va con contorno verde y no relleno, y no entra en la regla de
   "una sola etiqueta". Arriba, junto a "Últimas N unidades", se partía en dos líneas en las
   cards angostas y descuadraba los nombres; al lado del precio, en dos líneas cortas, cabe
@@ -187,8 +187,8 @@ Ninguna contradice `docs/`; donde hubo ambigüedad, elegí la opción razonable 
 - **Titular: "Medidas de verdad. Caben en una mochila."** — la idea que pide `docs/12 §7`.
 - **Las medidas son exactamente las de `docs/12 §7`.** La frase que las enmarca dice que son
   "el tamaño con que se juega en serio", sin mencionar torneos ni FIDE.
-- **El Pack IM lleva la etiqueta "El que más llevan los jugadores"** y va primero, seguido del
-  reloj; el Pack CM pierde "Más elegido" en esta página (ese dato es del público de regalo).
+- **El Pack Desafío lleva la etiqueta "El que más llevan los jugadores"** y va primero, seguido del
+  reloj; el Pack Portátil pierde "Más elegido" en esta página (ese dato es del público de regalo).
   Los otros tres packs se muestran igual, más abajo, para que nadie tenga que volver a la
   portada a buscarlos.
 - **Sin las fotos de prueba, la sección de medidas muestra un plano acotado** dibujado en
@@ -292,7 +292,7 @@ Ninguna contradice `docs/`; donde hubo ambigüedad, elegí la opción razonable 
   vez. Al volver de `/comprar` a la portada con un `<Link>`, las secciones nuevas quedaban sin
   observar y por lo tanto invisibles. Ahora se vuelve a correr en cada cambio de ruta.
 
-### Ficha de producto (`/comprar/[id]`)
+### Ficha de producto (`/comprar/[slug]`)
 
 - **Orden:** galería → etiqueta, nombre, precio → resumen → qué trae (lista) → edad → medidas →
   "¿Es para regalo?" → botón "Continuar con la compra" (baja al pedido) → tu pedido, barra de
@@ -304,13 +304,13 @@ Ninguna contradice `docs/`; donde hubo ambigüedad, elegí la opción razonable 
   toque, y así nunca hay una flecha muerta en la primera o la última.
 - **Las medidas no se muestran en la ficha del reloj solo:** son las del tablero y las piezas.
   El componente es el mismo del hero de `/jugadores` (`FichaMedidas.tsx`).
-- **El GM muestra la etiqueta "El más completo"** en la ficha (en la tarjeta solo tiene el borde
-  dorado). Es literal: es el único pack que trae todo.
+- **El Completo muestra la etiqueta "El regalo grande"** en la ficha (en la tarjeta solo tiene
+  el borde dorado). Antes decía "El más completo"; con el nombre nuevo se repetía.
 - **Regalo:** el bloque vive en la ficha y le pasa el estado al formulario por una prop nueva
   (`regalo`). Lo que viaja al servidor es idéntico (`esRegalo`, `mensajeRegalo`, máx. 200
   caracteres, el mismo límite de `validacion.ts`). En el carrito el formulario sigue mostrando
   su propia casilla. En la ficha, el ejemplo del mensaje es un texto neutro, sin nombre propio.
-- **Metadatos propios por pack:** `<title>` "Pack CM · Candidato a Maestro · $29.990",
+- **Metadatos propios por pack:** `<title>` "Pack Portátil · $29.990",
   descripción con qué trae, precio, resumen, entrega y despacho, canonical, y una imagen para
   compartir por pack generada en el build (`/og/[id]`: la foto del pack sobre carbón con el
   brillo terracota, nombre y precio del catálogo).
@@ -330,7 +330,7 @@ Ninguna contradice `docs/`; donde hubo ambigüedad, elegí la opción razonable 
 
 ## Hero a sangre (diciembre de 2026, `docs/13 §8`)
 
-- **Solo la portada.** `/comprar/[id]` y `/jugadores` mantienen el encabezado crema: no tienen
+- **Solo la portada.** `/comprar/[slug]` y `/jugadores` mantienen el encabezado crema: no tienen
   un hero oscuro debajo. Es una prop (`sobreOscuro`) del mismo `Encabezado`.
 - **Encabezado sticky con margen inferior negativo, no `position: absolute`.** Con absolute no
   habría podido quedarse pegado arriba al hacer scroll; así flota sobre el hero al cargar y
@@ -378,10 +378,10 @@ Ninguna contradice `docs/`; donde hubo ambigüedad, elegí la opción razonable 
   vista previa del panel usen la misma cuenta. Las recetas siguen viviendo solo en la base.
 - **El mensaje del 409 habla de piezas**: "No nos alcanza el stock para tu carrito: lleva 2
   juegos de ajedrez y nos queda 1." Antes decía "se nos acabó mientras comprabas", que no es
-  cierto en el caso CM + IM: el stock no cambió, simplemente no alcanzaba.
+  cierto en el caso Portátil + Desafío: el stock no cambió, simplemente no alcanzaba.
 - **El carrito del navegador no suma por componente.** Sigue topando cada producto con su
   propia disponibilidad, como antes (el pedido decía que los badges no cambian). Con 1 juego se
-  pueden poner un CM y un IM en el carrito; el servidor lo rechaza al pagar con el mensaje de
+  pueden poner un Portátil y un Desafío en el carrito; el servidor lo rechaza al pagar con el mensaje de
   arriba. Es raro (solo pasa con ≤ 1–2 juegos) y no cobra nada. Si molesta, se puede bajar la
   receta al cliente.
 - **`activo` sigue siendo por producto.** Un producto desactivado no se vende aunque tenga
@@ -390,7 +390,7 @@ Ninguna contradice `docs/`; donde hubo ambigüedad, elegí la opción razonable 
   tabla de solo lectura muestra "Lleva", "Disponibles" (de la vista) y "En la página"
   (Agotado / Últimas N / A la venta). Mientras Felipe escribe y antes de guardar, la tabla
   muestra "10 → 2" con la cuenta hecha en el navegador.
-- **Bolso:** "Bolso profesional" del GM pasa a "Bolso para transportarlo", igual que el CM, en
+- **Bolso:** "Bolso profesional" del Completo pasa a "Bolso para transportarlo", igual que el Portátil, en
   el catálogo, la ficha, el alt de la foto y los docs (`02`, `11`, `public/productos/README.md`).
 - **El stock por producto que había en producción no se migra a componentes.** No hay forma
   correcta de deducir piezas desde packs; el 006 carga los números provisorios del doc
@@ -484,3 +484,33 @@ Ninguna contradice `docs/`; donde hubo ambigüedad, elegí la opción razonable 
    `form-action`. La redirección al pago es una navegación normal y no la cubre CSP, así que
    probablemente no haga falta sumar Flow; si se usa un widget o un iframe, sí.
 8. **Nada en la base**: la 007 ya deja `pasarela`, `cobro_id` y `pago_id` genéricos.
+
+## Nombres de los packs: nada de títulos FIDE
+
+**Los packs ya no usan títulos de ajedrez** (Candidato a Maestro, Maestro Internacional, Gran
+Maestro, ni sus siglas CM / IM / GM). Quien compra es un papá o una mamá buscando un regalo, no
+un jugador: esos títulos no le dicen nada o, peor, le sugieren que el producto no es para su
+hijo. **No volver a usarlos en ningún texto visible**, tampoco en anuncios ni en packs nuevos.
+
+| id (interno) | Antes | Ahora | Ficha |
+|---|---|---|---|
+| `tradicional` | Pack Tradicional | **Pack Esencial** | `/comprar/pack-esencial` |
+| `cm` | Pack CM · Candidato a Maestro | **Pack Portátil** | `/comprar/pack-portatil` |
+| `im` | Pack IM · Maestro Internacional | **Pack Desafío** | `/comprar/pack-desafio` |
+| `gm` | Pack GM · Gran Maestro | **Pack Completo** | `/comprar/pack-completo` |
+| `reloj` | Reloj de ajedrez | Reloj de ajedrez | `/comprar/reloj-de-ajedrez` |
+
+- **La regla para un pack nuevo:** el nombre dice qué permite hacer el pack, no el nivel de
+  quien juega. Lo mismo para los textos: se le habla a quien regala, sin prometer beneficios.
+- **Los ids siguen siendo `cm`, `im`, `gm`** en la base, las recetas, los pedidos y los nombres
+  de las fotos. Son claves internas; cambiarlas no le aporta nada a quien compra. También son
+  los ids que reciben el píxel de Meta y Google Analytics, así que las métricas no se cortan.
+- **La URL usa un slug** que vive en `catalogo.ts`; todo enlace sale de `rutaProducto(id)`.
+  `/comprar/<id>` redirige con **301** desde `next.config.ts` y conserva los parámetros
+  (`?c=…`). Se usa `statusCode: 301` porque `permanent: true` en Next es 308.
+- **El cambio en la base va en `003_seed.sql`**, no en una migración nueva: ya era un upsert que
+  actualiza el nombre. En una base existente basta con volver a correrlo. Los pedidos ya hechos
+  conservan el nombre con que se vendieron (`pedido_items.nombre` es una foto de ese momento).
+- **La imagen para compartir sigue en `/og/<id>`**: nadie ve esa URL.
+- **Este archivo y `docs/` se actualizaron a los nombres nuevos**, también en lo escrito antes
+  del cambio. Esta tabla es el único lugar donde quedan los antiguos.

@@ -1,7 +1,7 @@
 -- ═══════════════════════════════════════════════════════════════════
 -- La Casa del Estratega — TODAS las migraciones en un solo archivo.
 -- Pegar completo en Supabase > SQL Editor > New query > Run.
--- Generado: 2026-12-17. No editar a mano: regenerar desde migrations/.
+-- Generado: 2026-12-21. No editar a mano: regenerar desde migrations/.
 --
 -- En una base vacía deja todo listo. En una base que ya existe también se
 -- puede correr: todos los archivos son idempotentes y los últimos (006 y
@@ -385,16 +385,20 @@ $$;
 --
 --  Este archivo se puede volver a correr: actualiza nombres y precios, pero
 --  NUNCA pisa lo que ya hayas ajustado desde el panel.
+--
+--  Si tu base todavía tiene los nombres antiguos de los packs, volver a correr
+--  este archivo los cambia. Los ids no cambian, y los pedidos ya hechos
+--  conservan el nombre con que se vendieron.
 -- ═══════════════════════════════════════════════════════════════════════════
 
 -- Desde 006 el stock ya no vive en esta tabla sino en `componentes`
 -- (docs/14-inventario-por-componentes.md). Por eso acá no va.
 insert into public.productos (id, nombre, precio, activo, orden) values
-  ('tradicional', 'Pack Tradicional',                15990, true, 1),
-  ('cm',          'Pack CM · Candidato a Maestro',   29990, true, 2),
-  ('im',          'Pack IM · Maestro Internacional', 39990, true, 3),
-  ('gm',          'Pack GM · Gran Maestro',          49990, true, 4),
-  ('reloj',       'Reloj de ajedrez',                24990, true, 5)
+  ('tradicional', 'Pack Esencial',    15990, true, 1),
+  ('cm',          'Pack Portátil',    29990, true, 2),
+  ('im',          'Pack Desafío',     39990, true, 3),
+  ('gm',          'Pack Completo',    49990, true, 4),
+  ('reloj',       'Reloj de ajedrez', 24990, true, 5)
 on conflict (id) do update
   set nombre = excluded.nombre,
       precio = excluded.precio,
@@ -615,7 +619,7 @@ delete from public.producto_componentes
 -- ── 3. Disponibilidad derivada ─────────────────────────────────────────────
 --
 -- Cuántas unidades de cada producto se pueden armar con lo que hay. El
--- componente más escaso manda: con 0 bolsos, CM y GM quedan en 0.
+-- componente más escaso manda: con 0 bolsos, Portátil y Completo quedan en 0.
 --
 -- security_invoker: la vista respeta el RLS de las tablas de abajo en vez de
 -- correr con los permisos de su dueño. Sin esto, cualquiera con la clave

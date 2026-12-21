@@ -23,7 +23,7 @@ Tres componentes físicos. Todo producto es una receta sobre ellos.
 | Bolso | `bolso` | cm, gm |
 | Reloj de ajedrez | `reloj` | im, gm, reloj |
 
-**El bolso del CM y el del GM son el mismo artículo** (confirmado por Felipe).
+**El bolso del Portátil y el del Completo son el mismo artículo** (confirmado por Felipe).
 Ver §Nota de copy al final.
 
 Recetas (todas las cantidades son 1):
@@ -73,8 +73,8 @@ select p.id,
 
 ### 1. La validación es sobre el carrito completo, no línea por línea
 
-Este es el punto que más fácil se implementa mal. Un carrito con 1 Pack CM y
-1 Pack IM necesita **2 juegos**, no 1 y 1. Validar cada línea por separado deja
+Este es el punto que más fácil se implementa mal. Un carrito con 1 Pack Portátil y
+1 Pack Desafío necesita **2 juegos**, no 1 y 1. Validar cada línea por separado deja
 pasar carritos imposibles.
 
 La disponibilidad se evalúa agregando la demanda de todo el carrito por componente
@@ -119,8 +119,8 @@ en vez de `productos.stock`:
 - `1..5` → "Últimas N unidades"
 - `0` → gris, "Agotado", no se puede agregar al carrito
 
-Efecto secundario correcto y deseable: si se acaban los relojes, el Pack IM, el
-Pack GM **y** el reloj suelto se marcan agotados solos, y el Tradicional y el CM
+Efecto secundario correcto y deseable: si se acaban los relojes, el Pack Desafío, el
+Pack Completo **y** el reloj suelto se marcan agotados solos, y el Esencial y el Portátil
 siguen a la venta. Hoy eso no pasa.
 
 ## Panel de administración
@@ -131,7 +131,7 @@ duro que pueda hacerlo sin tocar código ni entrar a Supabase.
 La pantalla debe mostrar, además de los tres campos editables, una tabla de solo
 lectura con la disponibilidad derivada de cada pack, para que Felipe vea el efecto
 de lo que acaba de escribir. Sin esa tabla el modelo se vuelve opaco: no es obvio
-que bajar los bolsos a 2 deja el GM en 2.
+que bajar los bolsos a 2 deja el Completo en 2.
 
 ## Seed
 
@@ -158,11 +158,11 @@ Archivo `migrations/006_inventario_componentes.sql`. Idempotente. Debe:
 
 ## Nota de copy
 
-El catálogo describe el bolso del GM como "bolso profesional" y el del CM como
+El catálogo describe el bolso del Completo como "bolso profesional" y el del Portátil como
 "bolso". Es el mismo artículo. Dos nombres distintos para el mismo objeto, donde el
 más caro suena mejor, es exactamente el tipo de afirmación que `CLAUDE.md` prohíbe.
 
-Unifica el texto: ambos dicen "bolso". La diferencia real entre CM y GM es el reloj,
+Unifica el texto: ambos dicen "bolso". La diferencia real entre Portátil y Completo es el reloj,
 y esa sí se puede decir con todas sus letras.
 
 ## Verificación
@@ -171,7 +171,7 @@ Antes de dar esto por cerrado:
 
 1. `v_disponibilidad` con juego=3, bolso=0, reloj=5 debe dar:
    tradicional 3, cm 0, im 3, gm 0, reloj 5.
-2. Un carrito con 1 CM + 1 IM y juego=1 debe ser **rechazado** al crear la
+2. Un carrito con 1 Portátil + 1 Desafío y juego=1 debe ser **rechazado** al crear la
    preferencia de pago. Es el caso que el modelo viejo dejaba pasar.
 3. Dos llamadas simultáneas a `descontar_pedido` sobre el último juego: una
    descuenta, la otra falla limpiamente. Ninguna deja el stock negativo.

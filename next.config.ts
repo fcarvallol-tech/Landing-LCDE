@@ -1,4 +1,5 @@
 import type { NextConfig } from 'next'
+import { IDS_PRODUCTO, rutaProducto } from './src/lib/catalogo'
 
 /**
  * Cabeceras de seguridad aplicadas a todas las rutas (docs/06-seguridad.md §6).
@@ -26,6 +27,17 @@ const nextConfig: NextConfig = {
 
   images: {
     formats: ['image/avif', 'image/webp'],
+  },
+
+  // Las fichas vivían en /comprar/<id> (/comprar/cm). Ahora la URL es legible y
+  // el id viejo lleva a ella. `statusCode: 301` y no `permanent: true`, que en
+  // Next es 308. Los parámetros (?c=…) se conservan solos.
+  async redirects() {
+    return IDS_PRODUCTO.map((id) => ({
+      source: `/comprar/${id}`,
+      destination: rutaProducto(id),
+      statusCode: 301 as const,
+    }))
   },
 
   async headers() {

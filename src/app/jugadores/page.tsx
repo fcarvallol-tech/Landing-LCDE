@@ -111,7 +111,7 @@ export default async function PaginaJugadores() {
 
               <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
                 <a href="#packs" className="btn btn-primario text-base">
-                  Ver el Pack IM
+                  Ver el Pack Desafío
                 </a>
                 <a
                   href="#medidas"
@@ -142,7 +142,7 @@ export default async function PaginaJugadores() {
           </div>
         </section>
 
-        {/* ── Productos: el Pack IM y el reloj primero ──────────────────── */}
+        {/* ── Productos: el Pack Desafío y el reloj primero ──────────────────── */}
         <Packs
           titulo="El juego, el reloj, o los dos."
           orden={['im', 'reloj', 'gm', 'cm', 'tradicional']}

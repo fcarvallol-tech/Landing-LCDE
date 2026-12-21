@@ -85,7 +85,7 @@ Tomando el patrón de Allbirds, pero una sola vez y sin dividir la marca:
 ### Tarjetas de producto
 Orden exacto de la información, de arriba abajo:
 1. Foto cuadrada, mismo fondo en las cinco
-2. Etiqueta si corresponde (`Más elegido` en el CM, `Últimas N unidades` si el stock es bajo)
+2. Etiqueta si corresponde (`Más elegido` en el Portátil, `Últimas N unidades` si el stock es bajo)
 3. Nombre del pack
 4. Qué trae, en una línea corta — no un párrafo
 5. Precio, grande y legible

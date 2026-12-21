@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next'
 import { SITIO_URL } from '@/lib/sitio'
-import { IDS_PRODUCTO } from '@/lib/catalogo'
+import { IDS_PRODUCTO, rutaProducto } from '@/lib/catalogo'
 
 /** Sitemap: la landing, /jugadores, las fichas de producto y los dos textos legales. */
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -15,7 +15,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.8,
     },
     ...IDS_PRODUCTO.map((id) => ({
-      url: `${SITIO_URL}/comprar/${id}`,
+      url: `${SITIO_URL}${rutaProducto(id)}`,
       lastModified: ahora,
       changeFrequency: 'weekly' as const,
       priority: 0.7,

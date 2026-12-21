@@ -19,15 +19,15 @@ import type { FilaComponente, InventarioAdmin } from '@/lib/tipos'
  * números acá, sin tocar código y sin entrar nunca a Supabase. Debajo, una
  * tabla de solo lectura le muestra cuántos packs de cada uno salen con eso,
  * y cómo quedaría si guarda lo que acaba de escribir: sin esa tabla no es
- * obvio que bajar los bolsos a 2 deja el GM en 2.
+ * obvio que bajar los bolsos a 2 deja el Completo en 2.
  */
 
 const UMBRAL_STOCK_BAJO = 5
 
 const AYUDA: Record<IdComponente, string> = {
-  juego: 'Tablero + piezas. Va en el Tradicional y en los packs CM, IM y GM.',
-  bolso: 'El mismo bolso para el CM y el GM.',
-  reloj: 'Va en el IM, en el GM y se vende suelto.',
+  juego: 'Tablero + piezas. Va en el Esencial y en los packs Portátil, Desafío y Completo.',
+  bolso: 'El mismo bolso para el Portátil y el Completo.',
+  reloj: 'Va en el Desafío, en el Completo y se vende suelto.',
 }
 
 function etiquetaComponente(id: IdComponente): string {
@@ -154,7 +154,7 @@ export function EditorStock({ inventario }: { inventario: InventarioAdmin }) {
       <p className="mt-4 rounded-lg bg-[var(--color-beige)] p-3 text-xs leading-relaxed text-[var(--color-marron)]">
         Con 0 disponibles el producto aparece en gris y no se puede comprar. Entre 1 y 5 se
         muestra “Últimas N unidades”. Sobre 5 no se muestra ningún número. Si te quedas sin
-        relojes, el IM, el GM y el reloj suelto se agotan solos; el Tradicional y el CM
+        relojes, el Desafío, el Completo y el reloj suelto se agotan solos; el Esencial y el Portátil
         siguen a la venta.
       </p>
     </div>

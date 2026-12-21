@@ -6,9 +6,8 @@
  * convivan con la tipografía en vez de competir con ella.
  *
  * Se usan para dos cosas:
- *  1. Como marcador de nivel de cada pack. La pieza sube de rango junto con el
- *     pack: peón → alfil → caballo → rey. Eso es exactamente la promesa de la
- *     marca (CM → IM → GM), dicha sin texto.
+ *  1. Para distinguir un pack de otro de un vistazo: peón, alfil, caballo y
+ *     rey, de menos a más contenido.
  *  2. Como ilustración de reemplazo mientras no existan las fotos reales.
  */
 
@@ -24,7 +23,7 @@ function envoltura(titulo: string | undefined) {
     : ({ 'aria-hidden': true as const, focusable: false as const })
 }
 
-/** Peón — el Pack Tradicional. Donde todos empiezan. */
+/** Peón — el Pack Esencial. Tablero y piezas. */
 export function Peon({ className, titulo }: PropsPieza) {
   return (
     <svg viewBox="0 0 100 120" className={className} fill="currentColor" {...envoltura(titulo)}>
@@ -36,7 +35,7 @@ export function Peon({ className, titulo }: PropsPieza) {
   )
 }
 
-/** Alfil — el Pack CM. Ya se mueve en diagonal, ya hay intención. */
+/** Alfil — el Pack Portátil. Suma el bolso. */
 export function Alfil({ className, titulo }: PropsPieza) {
   return (
     <svg viewBox="0 0 100 120" className={className} fill="currentColor" {...envoltura(titulo)}>
@@ -49,7 +48,7 @@ export function Alfil({ className, titulo }: PropsPieza) {
   )
 }
 
-/** Caballo — el Pack IM. La pieza que no se mueve como ninguna otra. */
+/** Caballo — el Pack Desafío. Suma el reloj. */
 export function Caballo({ className, titulo }: PropsPieza) {
   return (
     <svg viewBox="0 0 100 120" className={className} fill="currentColor" {...envoltura(titulo)}>
@@ -73,7 +72,7 @@ export function Torre({ className, titulo }: PropsPieza) {
   )
 }
 
-/** Rey — el Pack GM. El final del camino. */
+/** Rey — el Pack Completo. Lo trae todo. */
 export function Rey({ className, titulo }: PropsPieza) {
   return (
     <svg viewBox="0 0 100 120" className={className} fill="currentColor" {...envoltura(titulo)}>

@@ -109,7 +109,7 @@ delete from public.producto_componentes
 -- ── 3. Disponibilidad derivada ─────────────────────────────────────────────
 --
 -- Cuántas unidades de cada producto se pueden armar con lo que hay. El
--- componente más escaso manda: con 0 bolsos, CM y GM quedan en 0.
+-- componente más escaso manda: con 0 bolsos, Portátil y Completo quedan en 0.
 --
 -- security_invoker: la vista respeta el RLS de las tablas de abajo en vez de
 -- correr con los permisos de su dueño. Sin esto, cualquiera con la clave

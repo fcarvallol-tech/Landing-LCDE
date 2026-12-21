@@ -7,25 +7,38 @@ Los precios son **finales, IVA incluido**.
 
 | id | Nombre comercial | Contenido | Precio | Rol en la página |
 |---|---|---|---|---|
-| `tradicional` | Pack Tradicional | Juego de ajedrez (tablero + piezas) | 15990 | Puerta de entrada |
-| `cm` | Pack CM · Candidato a Maestro | Juego de ajedrez + bolso | 29990 | **Más vendido** (destacado) |
-| `im` | Pack IM · Maestro Internacional | Juego de ajedrez + reloj | 39990 | Salto a lo competitivo |
-| `gm` | Pack GM · Gran Maestro | Juego + reloj + bolso | 49990 | Tope de gama / regalo grande |
+| `tradicional` | Pack Esencial | Juego de ajedrez (tablero + piezas) | 15990 | Puerta de entrada |
+| `cm` | Pack Portátil | Juego de ajedrez + bolso | 29990 | **Más vendido** (destacado) |
+| `im` | Pack Desafío | Juego de ajedrez + reloj | 39990 | Suma el reloj: un desafío nuevo con el mismo juego |
+| `gm` | Pack Completo | Juego + reloj + bolso | 49990 | Tope de gama / regalo grande |
 | `reloj` | Reloj de ajedrez | Reloj de ajedrez en su cajita | 24990 | Venta suelta y complemento |
+
+Los nombres dicen **qué permite hacer cada pack**, no el nivel de quien juega. No se usan
+títulos de ajedrez: quien compra es un papá o una mamá buscando un regalo (ver `DECISIONES.md`,
+"Nombres de los packs"). El `id` es la clave interna y no cambia; la ficha vive en una URL
+legible, y el id viejo redirige a ella con 301:
+
+| id | URL de la ficha |
+|---|---|
+| `tradicional` | `/comprar/pack-esencial` |
+| `cm` | `/comprar/pack-portatil` |
+| `im` | `/comprar/pack-desafio` |
+| `gm` | `/comprar/pack-completo` |
+| `reloj` | `/comprar/reloj-de-ajedrez` |
 
 ### Notas de producto
 
 - El **reloj suelto** viene en una cajita propia (mencionarlo: aporta a la percepción de regalo).
-- El reloj que se vende suelto es el mismo que va incluido en los packs IM y GM.
-- El Pack CM debe llevar la etiqueta visual **"Más elegido"** — es el punto dulce de precio y
+- El reloj que se vende suelto es el mismo que va incluido en los packs Desafío y Completo.
+- El Pack Portátil debe llevar la etiqueta visual **"Más elegido"** — es el punto dulce de precio y
   además es el que cruza el umbral de despacho gratis ($39.990) cuando se suma cualquier otra cosa.
 
 ### Edad recomendada (para mostrar en cada producto)
 
-- Pack Tradicional: desde 5 años
-- Pack CM: desde 6 años
-- Pack IM: desde 8 años
-- Pack GM: desde 8 años
+- Pack Esencial: desde 5 años
+- Pack Portátil: desde 6 años
+- Pack Desafío: desde 8 años
+- Pack Completo: desde 8 años
 - Reloj: desde 8 años
 
 ## Implementación del catálogo
@@ -37,7 +50,7 @@ El catálogo vive en **un solo archivo server-side**, p. ej. `src/lib/catalogo.t
 ```ts
 // forma esperada (adáptala a tu implementación)
 export const CATALOGO = {
-  tradicional: { id: 'tradicional', nombre: 'Pack Tradicional', precio: 15990, edadMin: 5, ... },
+  tradicional: { id: 'tradicional', nombre: 'Pack Esencial', slug: 'pack-esencial', precio: 15990, edadMin: 5, ... },
   // ...
 } as const
 ```

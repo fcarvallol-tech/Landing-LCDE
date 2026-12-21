@@ -31,8 +31,8 @@ const UMBRAL_STOCK_BAJO = 5
  * Estado de stock de los 5 productos, para pintar la landing.
  *
  * El número de cada producto sale de la vista `v_disponibilidad`, que lo
- * deriva del stock de componentes (docs/14): si se acaban los relojes, el IM,
- * el GM y el reloj suelto se agotan solos. Los umbrales de los badges no
+ * deriva del stock de componentes (docs/14): si se acaban los relojes, el Desafío,
+ * el Completo y el reloj suelto se agotan solos. Los umbrales de los badges no
  * cambian.
  *
  * Si Supabase no responde (o todavía no está configurado) devolvemos todos los
@@ -141,7 +141,7 @@ export async function actualizarActivo(id: string, activo: boolean): Promise<voi
 /**
  * Verifica que el carrito COMPLETO se pueda armar con el stock de componentes
  * (docs/14 §Reglas 1). La demanda se suma por componente sobre todas las
- * líneas y se compara una sola vez: 1 CM + 1 IM necesitan 2 juegos.
+ * líneas y se compara una sola vez: 1 Portátil + 1 Desafío necesitan 2 juegos.
  *
  * Ojo: acá NO se descuenta nada. El descuento ocurre solo cuando el pago se
  * confirma, dentro de confirmar_pago() → descontar_pedido().

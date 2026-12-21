@@ -73,7 +73,7 @@ export type EvaluacionCarrito =
  *
  * Esta es la regla 1 de docs/14: la demanda se agrega por componente sobre
  * todo el carrito y se compara una sola vez contra el stock. Un carrito con
- * 1 Pack CM + 1 Pack IM necesita 2 juegos, no "1 y 1". Validar línea por línea
+ * 1 Pack Portátil + 1 Pack Desafío necesita 2 juegos, no "1 y 1". Validar línea por línea
  * deja pasar carritos imposibles.
  */
 export function evaluarCarrito(

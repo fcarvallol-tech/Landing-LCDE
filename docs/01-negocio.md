@@ -8,8 +8,8 @@ concreto y acotado: **vender el stock existente**, con despacho propio en la zon
 de Santiago.
 
 La identidad de marca gira en torno a un escudo con un yelmo de caballero medieval, y el
-naming de los packs sigue los títulos de ajedrez (CM → IM → GM), reforzando la idea de
-**progresión de nivel del jugador**.
+naming de los packs dice **qué permite hacer cada uno** (Esencial, Portátil, Desafío,
+Completo). No usa títulos de ajedrez: quien compra es un papá o una mamá, no un jugador.
 
 ## ICP (cliente ideal)
 
@@ -26,7 +26,7 @@ Cómo piensa:
 - Le importa **cuándo llega** más que cuánto cuesta el envío.
 
 Segmento secundario: jugadores de club / competidores que necesitan reloj y bolso. No es el
-foco de la campaña, pero el Pack IM, el Pack GM y el reloj suelto existen para ellos.
+foco de la campaña, pero el Pack Desafío, el Pack Completo y el reloj suelto existen para ellos.
 
 ## Propuesta de valor (en una línea)
 
@@ -40,7 +40,7 @@ foco de la campaña, pero el Pack IM, el Pack GM y el reloj suelto existen para 
 3. **Tiempo juntos**: es un juego de dos. Es una excusa para sentarse frente a tu hijo.
 4. **Un regalo que dura**: no se rompe en marzo, no se pasa de moda, no necesita batería
    (salvo el reloj).
-5. **Progresión**: el niño empieza con el pack Tradicional y hay un camino hacia arriba.
+5. **Un regalo que crece**: parte con el Pack Esencial y más adelante se le suma el reloj.
 
 ## Objeciones a resolver dentro de la página
 

@@ -100,7 +100,7 @@ const TODAS_LAS_PREGUNTAS: Pregunta[] = [
   {
     pregunta: 'Mi hijo nunca ha jugado. ¿Sirve igual?',
     respuesta:
-      'Sí. El ajedrez se aprende jugando y las reglas básicas se explican en una tarde. El Pack Tradicional está pensado exactamente para eso.',
+      'Sí. El ajedrez se aprende jugando y las reglas básicas se explican en una tarde. El Pack Esencial está pensado exactamente para eso.',
   },
   {
     pregunta: 'Yo tampoco sé jugar. ¿Es un problema?',
@@ -109,7 +109,7 @@ const TODAS_LAS_PREGUNTAS: Pregunta[] = [
   {
     pregunta: '¿Desde qué edad?',
     respuesta:
-      'Desde los 5 años para el Pack Tradicional. Los packs con reloj funcionan mejor desde los 8.',
+      'Desde los 5 años para el Pack Esencial. Los packs con reloj funcionan mejor desde los 8.',
   },
   {
     pregunta: '¿Puedo comprar el reloj por separado?',

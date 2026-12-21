@@ -71,7 +71,7 @@ export function esCampanaConVariante(
 
 // ── Recordar la campaña durante la visita ──────────────────────────────────
 // La persona puede llegar con ?c=juntos, pasar por /jugadores y comprar desde
-// /comprar/cm: para entonces el parámetro ya no está en la URL. Se guarda en
+// /comprar/pack-portatil: para entonces el parámetro ya no está en la URL. Se guarda en
 // sessionStorage (muere al cerrar la pestaña) y se manda con el pedido.
 // No es un dato personal: es solo el nombre del ángulo del anuncio.
 

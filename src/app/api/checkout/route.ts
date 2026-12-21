@@ -103,7 +103,7 @@ export async function POST(peticion: NextRequest) {
   }
 
   // ── d. Verificar stock, sin descontar ─────────────────────────────────────
-  // Sobre el carrito COMPLETO y por componente (docs/14): 1 CM + 1 IM piden
+  // Sobre el carrito COMPLETO y por componente (docs/14): 1 Portátil + 1 Desafío piden
   // 2 juegos. Se valida exactamente lo que se va a guardar en pedido_items,
   // que es lo mismo que descontará el webhook.
   try {
@@ -216,7 +216,7 @@ function mensajeDe(fallo: unknown): string {
 /**
  * "No nos alcanza el stock para tu carrito: lleva 2 juegos de ajedrez y nos
  * queda 1." Habla de componentes porque es lo que de verdad falta: con 1 juego,
- * el CM y el IM dicen "Última unidad" cada uno, pero no se pueden llevar los dos.
+ * el Portátil y el Desafío dicen "Última unidad" cada uno, pero no se pueden llevar los dos.
  */
 function mensajeSinStock(evaluacion: Exclude<EvaluacionCarrito, { ok: true }>): string {
   const partes: string[] = []

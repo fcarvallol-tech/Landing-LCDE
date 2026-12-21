@@ -87,7 +87,7 @@ export function PantallaCompra({ id }: { id: IdProducto }) {
     principal.etiqueta === 'mas-elegido'
       ? 'Más elegido'
       : principal.etiqueta === 'tope-de-gama'
-        ? 'El más completo'
+        ? 'El regalo grande'
         : null
   const incluyeDespacho = calcularEnvio(principal.precio) === 0
   const traeTablero = id !== 'reloj'

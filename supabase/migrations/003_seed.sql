@@ -7,16 +7,20 @@
 --
 --  Este archivo se puede volver a correr: actualiza nombres y precios, pero
 --  NUNCA pisa lo que ya hayas ajustado desde el panel.
+--
+--  Si tu base todavía tiene los nombres antiguos de los packs, volver a correr
+--  este archivo los cambia. Los ids no cambian, y los pedidos ya hechos
+--  conservan el nombre con que se vendieron.
 -- ═══════════════════════════════════════════════════════════════════════════
 
 -- Desde 006 el stock ya no vive en esta tabla sino en `componentes`
 -- (docs/14-inventario-por-componentes.md). Por eso acá no va.
 insert into public.productos (id, nombre, precio, activo, orden) values
-  ('tradicional', 'Pack Tradicional',                15990, true, 1),
-  ('cm',          'Pack CM · Candidato a Maestro',   29990, true, 2),
-  ('im',          'Pack IM · Maestro Internacional', 39990, true, 3),
-  ('gm',          'Pack GM · Gran Maestro',          49990, true, 4),
-  ('reloj',       'Reloj de ajedrez',                24990, true, 5)
+  ('tradicional', 'Pack Esencial',    15990, true, 1),
+  ('cm',          'Pack Portátil',    29990, true, 2),
+  ('im',          'Pack Desafío',     39990, true, 3),
+  ('gm',          'Pack Completo',    49990, true, 4),
+  ('reloj',       'Reloj de ajedrez', 24990, true, 5)
 on conflict (id) do update
   set nombre = excluded.nombre,
       precio = excluded.precio,

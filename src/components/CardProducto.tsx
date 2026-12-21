@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useEffect, useRef } from 'react'
-import { formatearPrecio, type Producto } from '@/lib/catalogo'
+import { formatearPrecio, rutaProducto, type Producto } from '@/lib/catalogo'
 import { calcularEnvio } from '@/lib/precios'
 import { FotoProducto } from '@/components/FotoProducto'
 import { useCarrito } from '@/components/CarritoProvider'
@@ -32,7 +32,7 @@ export function CardProducto({
   stock: number
   /**
    * Texto de la etiqueta destacada. Si no se pasa, se usa la del catálogo
-   * ("Más elegido" en el Pack CM). `null` la apaga.
+   * ("Más elegido" en el Pack Portátil). `null` la apaga.
    */
   etiqueta?: string | null
   /** En /jugadores no se habla de edades (docs/12 §7). */
@@ -168,7 +168,7 @@ export function CardProducto({
         ) : (
           <>
             <Link
-              href={`/comprar/${producto.id}`}
+              href={rutaProducto(producto.id)}
               onClick={() => agregarAlCarrito(producto.id, producto.nombre, producto.precio)}
               className="btn btn-primario mt-4 w-full text-base"
               aria-label={`Lo quiero: comprar ${producto.nombre}`}

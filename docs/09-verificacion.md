@@ -2,6 +2,10 @@
 
 Checklist de `docs/06-seguridad.md §10`, ejecutado el **29 de agosto de 2026**.
 
+> Los packs cambiaron de nombre después de varias de estas pruebas. Los nombres están
+> actualizados a los de hoy; las URLs `/comprar/<id>` son las que se probaron en su momento y
+> ahora redirigen a `/comprar/<slug>` (`docs/02-catalogo.md`).
+
 ## Cómo leer este documento
 
 Cada punto está marcado con uno de estos tres estados:
@@ -363,7 +367,7 @@ Después de aplicar `docs/12-rediseno.md`:
   | 1280 × 720 | 583 / 720 ✓ | 583 / 720 ✓ | 583 / 720 ✓ |
   | 1440 × 900 | 584 / 900 ✓ | 584 / 900 ✓ | 584 / 900 ✓ |
 
-- **Compra directa recorrida de punta a punta**: "Lo quiero" del Pack CM → `/comprar/cm` →
+- **Compra directa recorrida de punta a punta**: "Lo quiero" del Pack Portátil → `/comprar/cm` →
   "Súmale el reloj y te llevas el despacho gratis" → Agregar → la barra marca "Despacho gratis
   conseguido" y el total queda en $54.980 → formulario → envío. Con la base de datos falsa de
   local, el servidor responde 503 al verificar stock, que es lo esperado.
@@ -534,7 +538,7 @@ estaban en el commit `c4de643` (stock por producto, seed viejo) y después el 00
 ✔ tradicional 3, cm 0, im 3, gm 0, reloj 5
 ```
 
-### Caso 2 — carrito 1 CM + 1 IM con juego=1 → rechazado al crear la preferencia
+### Caso 2 — carrito 1 Portátil + 1 Desafío con juego=1 → rechazado al crear la preferencia
 
 **VERIFICADO** con la misma función (`evaluarCarrito`, `src/lib/inventario.ts`) y las mismas
 tres lecturas que hace `verificarDisponibilidad()` en el checkout, contra la base real:
@@ -543,8 +547,8 @@ tres lecturas que hace `verificarDisponibilidad()` en el checkout, contra la bas
 disponibilidad por producto: cm 1, im 1 → validación línea por línea lo DEJARÍA PASAR
 evaluarCarrito → {"ok":false,"componentes":[{"id":"juego","necesita":2,"hay":1}],"noDisponibles":[]}
 ✔ Rechazado: necesita 2 juegos, hay 1
-✔ Control: 1 CM + 1 reloj con juego=1 sí pasa
-✔ 2 GM + 4 relojes con juego=1, reloj=5 → faltan juego 2/1, reloj 6/5
+✔ Control: 1 Portátil + 1 reloj con juego=1 sí pasa
+✔ 2 Completo + 4 relojes con juego=1, reloj=5 → faltan juego 2/1, reloj 6/5
 ✔ Producto desactivado → rechazado
 ✔ confirmar_pago del mismo carrito → pagado_sin_stock; stock intacto {"juego":1,"bolso":5,"reloj":5}
 ```
@@ -570,7 +574,7 @@ producción con el paso 7 de `PUESTA-EN-MARCHA.md` después de correr el 006.
 ```
 
 Además, una ráfaga: 30 rondas de 6 `confirmar_pago` lanzados en paralelo con carritos cruzados
-(GM; CM + reloj; IM; 2 relojes; Tradicional + GM; 2 CM) sobre juego=3, bolso=2, reloj=3:
+(Completo; Portátil + reloj; Desafío; 2 relojes; Esencial + Completo; 2 Portátil) sobre juego=3, bolso=2, reloj=3:
 
 ```
 ✔ 30 rondas de 6 confirmar_pago en paralelo: 0 deadlocks
@@ -589,7 +593,7 @@ antes {"bolso":6,"juego":9,"reloj":8} → pagado {"bolso":4,"juego":6,"reloj":5}
 ✔ Webhook repetido → ya_procesado, sin segundo descuento
 ```
 
-(Pedido: 2 GM + 1 Tradicional + 1 reloj.)
+(Pedido: 2 Completo + 1 Esencial + 1 reloj.)
 
 ### Migración, permisos y RLS
 
@@ -679,3 +683,22 @@ webhook pasan ahora por la interfaz:
 
 **PENDIENTE PARA FELIPE:** un pago de prueba real de punta a punta (paso 7 de
 `PUESTA-EN-MARCHA.md`) después de correr la 007 en Supabase.
+
+---
+
+## Nombres nuevos de los packs y URLs legibles (21 de diciembre de 2026)
+
+En Postgres desechable y contra `next start` del build nuevo. No se tocó la base real.
+
+| Prueba | Resultado |
+|---|---|
+| Base antigua (001–004 originales) + `003_seed.sql` nuevo | Los cuatro nombres cambian; precio, `activo` y stock quedan igual |
+| `003_seed.sql` corrido dos veces, y otra vez después de 005–007 | Mismo resultado |
+| Base vacía con todas las migraciones, y con el archivo combinado | Nace con los nombres nuevos |
+| `scripts/verificar-inventario.mjs` | 57/57 |
+| `/comprar/tradicional`, `cm`, `im`, `gm`, `reloj` | 301 al slug correspondiente |
+| `/comprar/cm?c=juntos` | 301 a `/comprar/pack-portatil?c=juntos` |
+| Las cinco fichas con slug | 200, con título, descripción y canónica nuevos |
+| `/comprar/inventado` | 404 |
+| Sitemap y enlaces de la portada y `/jugadores` | Solo slugs |
+| Nombres antiguos en el HTML de `/`, `/?c=juntos`, `/jugadores`, `/comprar/pack-completo` y `/terminos` | Ninguno |

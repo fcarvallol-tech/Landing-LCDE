@@ -7,7 +7,7 @@ import { formatearPrecio } from '@/lib/catalogo'
  * Barra de progreso hacia el despacho gratis (docs/04-logistica.md).
  *
  * Es la palanca de conversión más importante de la página: empuja del Pack
- * Tradicional hacia sumar el reloj o subir de pack. Por eso vive en el carrito
+ * Esencial hacia sumar el reloj o subir de pack. Por eso vive en el carrito
  * y no escondida en una FAQ.
  */
 export function BarraEnvioGratis({
