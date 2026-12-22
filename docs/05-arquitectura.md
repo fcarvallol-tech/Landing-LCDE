@@ -1,5 +1,9 @@
 # 05 — Arquitectura técnica
 
+> **Desde el 22 de diciembre de 2026 la pasarela activa es Flow**, no Mercado Pago
+> (`docs/15-flow.md`, `DECISIONES.md` §"Flow como pasarela activa"). Lo que este documento dice
+> de Mercado Pago sigue valiendo para su implementación, que queda registrada pero inactiva.
+
 ## Stack decidido (no lo cambies sin una razón fuerte y anotada en DECISIONES.md)
 
 | Capa | Elección |

@@ -95,7 +95,7 @@ const TODAS_LAS_PREGUNTAS: Pregunta[] = [
   {
     pregunta: '¿Cómo puedo pagar?',
     respuesta:
-      'Con tarjeta de débito o crédito a través de Mercado Pago. Nunca vemos ni guardamos los datos de tu tarjeta: el pago ocurre en el entorno seguro de Mercado Pago.',
+      'Con tarjeta de débito o crédito. Al pagar vas a ver también los otros medios disponibles, como transferencia. Nunca vemos ni guardamos los datos de tu tarjeta: el pago ocurre en una plataforma de pago segura, fuera de este sitio.',
   },
   {
     pregunta: 'Mi hijo nunca ha jugado. ¿Sirve igual?',

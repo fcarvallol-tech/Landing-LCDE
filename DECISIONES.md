@@ -455,6 +455,9 @@ Ninguna contradice `docs/`; donde hubo ambigüedad, elegí la opción razonable 
 
 ### Agregar Flow (lo que habría que escribir)
 
+> **Hecho el 22 de diciembre de 2026.** Lo que se hizo, y en qué se apartó de esta lista, está
+> en §"Flow como pasarela activa", más abajo.
+
 1. **`src/lib/pagos/flow.ts`**, que exporta `flow: ProveedorPago`:
    - `crearCobro`: `POST /payment/create` con `commerceOrder = pedidoId`, `subject`,
      `amount = total`, `currency = 'CLP'`, `email`, `urlConfirmation = urls.notificacion` y
@@ -519,3 +522,104 @@ hijo. **No volver a usarlos en ningún texto visible**, tampoco en anuncios ni e
   Ahora dice **"Packs de ajedrez para regalar y jugar en casa, desde $15.990."**: el qué y el
   dónde. Se mantuvo el precio de entrada al final, que ya estaba. Mismo texto en
   `docs/07-copy-y-contenido.md` (sección D), para que no vuelva el anterior.
+
+## Flow como pasarela activa (22 de diciembre de 2026)
+
+Se siguió la lista de §"Agregar Flow" con `docs/15-flow.md` como fuente: la API verificada contra
+la documentación oficial, con lo no verificado marcado. Nada se tomó de memoria.
+
+**Qué quedó**
+
+- **`src/lib/pagos/flow.ts`** implementa `ProveedorPago`. La firma `s` vive aparte, en
+  `flow-firma.ts`, sin dependencias del proyecto, para poder probarla con `node --test`:
+  `npm test` corre `flow-firma.test.ts`, que parte por el ejemplo de la documentación
+  (`amount5000apiKeyXXXX-XXXX-XXXXcurrencyCLP`). El orden es por código de carácter, no con
+  `localeCompare`, para que no dependa del idioma del servidor.
+- **`PASARELA_ACTIVA = 'flow'`.** Mercado Pago sigue en `PASARELAS` y en el registro: su
+  webhook (`/api/webhooks/mercadopago`) confirma los pagos que tenga en curso. Los cobros
+  nuevos son todos de Flow.
+- **`payment/create`**: `commerceOrder` = id del pedido (UUID), `amount` = total del servidor,
+  `currency` = CLP, `urlConfirmation` = `/api/webhooks/flow`, `urlReturn` = `/pago/retorno/flow`.
+  **Sin `paymentMethod`**, para que Flow muestre todos los medios activos de la cuenta.
+  La persona va a `url + "?token=" + token`.
+  - El `subject` es solo ASCII (`Pedido 42 - La Casa del Estratega`): así la cadena firmada
+    no depende de cómo se codifiquen tildes o rayas en el formulario.
+  - Antes de llamar, se comprueba que las líneas más el despacho sumen el total, igual que con
+    Mercado Pago.
+  - **`commerceOrder` repetido no puede pasar en nuestro flujo**: cada intento de compra crea
+    un pedido nuevo con id nuevo. Qué hace Flow si se repite igual queda en la lista de
+    pruebas (docs/09).
+- **La notificación** (`/api/webhooks/flow`, mismo route handler que Mercado Pago): Flow manda
+  solo `token`, sin firma. La autenticidad es consultar `payment/getStatus` con nuestra firma.
+  - Sin token → 401.
+  - Si Flow responde error, si no contesta en 15 s, o si faltan las credenciales, se lanza: el
+    webhook da 500 y Flow reintenta. **No se descarta nada en silencio**: un 401 de Flow casi
+    siempre es nuestra firma, no un token falso, y tratarlo como "ignorar" perdería pagos.
+  - El token no se escribe en ningún log; si Flow lo repite en un mensaje de error, se reemplaza
+    por `[oculto]`.
+  - `pagoId` = `flowOrder` (con la pasarela, la llave de idempotencia); estados 1 → pendiente,
+    2 → pagado, 3 → rechazado, 4 → cancelado, otro → `otro`.
+- **El método de `getStatus` no está verificado** (docs/15). Se usa GET con query string; si
+  Flow responde 405, se repite como POST con formulario y ese método queda recordado mientras
+  el servidor esté arriba (se avisa en el log para anotarlo en docs/15).
+- **El retorno**: `/pago/retorno/[pasarela]`, para las pasarelas que implementan
+  `consultarRetorno` (hoy solo Flow; para las demás es 404). Acepta GET y POST, lee el token del
+  cuerpo o del query string, consulta el estado y redirige con **303** a `/pago/exito`,
+  `/pendiente` o `/error` con `?pedido=`. No toca el pedido: quien confirma es el webhook, que
+  puede llegar antes. No importa, porque las tres páginas muestran lo que dice nuestra base, y
+  un pedido pagado se ve como pagado en cualquiera de ellas.
+  - Sin token → `/pago/error`. Si la consulta a Flow falla → `/pago/pendiente` sin pedido: el
+    pago pudo haber entrado, y "sigue en proceso, te llega el correo" es lo honesto.
+  - `/pago/pendiente` sin pedido muestra de entrada "Tu pago sigue en proceso" en vez de un
+    "Estamos confirmando…" que antes nunca terminaba.
+  - La redirección va siempre a `NEXT_PUBLIC_SITE_URL`, no al `Host` de la petición.
+  - Rate limiting: 30 por minuto por IP, porque cada visita consulta la API de Flow.
+- **La interfaz creció en dos cosas**: `faltaConfiguracion()` (obligatoria) y
+  `consultarRetorno()` (opcional), y `SolicitudCobro.urls` trae `retorno`. Mercado Pago ignora
+  `retorno` y no implementa `consultarRetorno`.
+
+**Variables de entorno**
+
+- `FLOW_API_KEY`, `FLOW_SECRET_KEY`, `FLOW_ENTORNO` (`sandbox` | `produccion`), documentadas en
+  `.env.example` sin valores y validadas en `configFlow()` de `env.ts`. `FLOW_ENTORNO` **no tiene
+  valor por defecto**: cobrar de prueba o de verdad tiene que estar escrito.
+- **Las credenciales de las pasarelas ya no están en el esquema obligatorio de `env()`.** Antes,
+  si faltaba `MP_ACCESS_TOKEN`, fallaba `env()` entero, y con él Supabase y el panel. Ahora
+  cada pasarela valida las suyas (`configFlow()`, `configMercadoPago()`), y si faltan solo falla
+  el cobro.
+- **El checkout comprueba la pasarela antes de tocar la base.** Si falta algo, responde 503
+  sin crear el pedido. El mensaje dice qué falta, por nombre de variable y nunca con valores,
+  y el formulario lo muestra tal cual: "El pago todavía no está habilitado en el sitio (Flow:
+  falta FLOW_API_KEY, …). Escríbenos por WhatsApp y te ayudamos con tu compra." Lo ve Felipe al
+  probar y, si algún día pasara en producción, el comprador recibe igual una salida.
+- `puedeVender()` se eliminó: nadie la usaba, y con pasarelas opcionales ya no decía la verdad.
+
+**Textos**
+
+- Franja de confianza: "Pago con tarjeta · Nunca vemos sus datos." Cómo funciona, paso 02:
+  "Pagas con tarjeta". FAQ: tarjeta de débito o crédito, más "los otros medios disponibles,
+  como transferencia" (docs/15: la cuenta tiene Webpay, transferencia, billeteras…), sin nombrar
+  la pasarela. Descripción del sitio: "pago seguro con tarjeta". `EstadoPago`: "apenas se
+  confirme el pago".
+- **Términos y privacidad nombran al procesador con `NOMBRE_PASARELA_ACTIVA`**, así que se
+  actualizan solos si se cambia de nuevo. Fecha de actualización: 22 de diciembre de 2026.
+  - En privacidad se sacó "actúa como responsable independiente": era una afirmación sobre
+    Mercado Pago que no está verificada para Flow. Quedó "los datos de tu medio de pago los
+    trata directamente, según sus propias políticas".
+  - No se puso la razón social de Flow porque no está verificada. **Que la revise el abogado**
+    junto con el resto de los legales.
+- `docs/07` quedó con los textos nuevos. docs/05, docs/06 y PUESTA-EN-MARCHA (paso 3) tienen una
+  nota arriba; el detalle de Mercado Pago que tienen sigue siendo correcto para su
+  implementación.
+
+**Lo que no se tocó**
+
+- Inventario por componentes, precios, las nueve comunas y el diseño (mismas clases y lugares).
+- Fuera de la pasarela, sin cambios de comportamiento: registro del pedido, idempotencia,
+  control de monto, descuento atómico y `pagado_sin_stock` (`confirmar_pago`), correos y rate
+  limiting del webhook y del checkout. El route handler del webhook es el mismo.
+- **Base de datos: nada.** La 007 ya dejó `pasarela`, `cobro_id` (acá, el token de Flow) y
+  `pago_id` (el `flowOrder`) genéricos.
+- **CSP** (`src/proxy.ts`): sin cambios. El paso a Flow es una navegación (`window.location`) y
+  el regreso es un POST desde la página de Flow hacia nosotros; ninguno de los dos lo restringe
+  nuestra CSP. Los dominios de Mercado Pago quedan mientras siga registrada.

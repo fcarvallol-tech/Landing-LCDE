@@ -1,6 +1,6 @@
 # La Casa del Estratega — landing de venta
 
-Landing de una sola página con checkout real de Mercado Pago para una tienda chilena de
+Landing de una sola página con checkout real (Flow) para una tienda chilena de
 ajedrez. Cinco productos, despacho propio a nueve comunas de Santiago, y un panel para que el
 dueño vea a quién le tiene que ir a entregar.
 
@@ -13,7 +13,7 @@ dueño vea a quién le tiene que ir a entregar.
 |---|---|
 | Framework | Next.js 16 (App Router) + TypeScript estricto |
 | Estilos | Tailwind CSS v4, tokens de marca en `@theme` |
-| Pagos | Mercado Pago Checkout Pro (API REST directa, sin SDK) |
+| Pagos | Flow (API REST firmada, sin SDK). Mercado Pago registrado e inactivo |
 | Base de datos | Supabase (Postgres) con RLS |
 | Correo | Resend |
 | Hosting | Vercel |
@@ -53,11 +53,12 @@ src/
   app/
     page.tsx                      La landing completa
     terminos/ privacidad/         Legales
-    pago/exito|pendiente|error/   Retorno de Mercado Pago
+    pago/exito|pendiente|error/   Resultado del pago (lee el estado de nuestra base)
+    pago/retorno/[pasarela]/      Retorno de Flow (GET o POST con token) → redirige a una de las tres
     admin/                        Login y panel de pedidos
     api/
       checkout/                   Crea pedido + cobro en la pasarela
-      webhooks/[pasarela]/        Confirma el pago (hoy /api/webhooks/mercadopago)
+      webhooks/[pasarela]/        Confirma el pago (/api/webhooks/flow; mercadopago sigue activo)
       pedido/[id]/                Estado de un pedido (para la página de retorno)
       admin/                      Login, acciones y exportación CSV
     og/                           Imagen para compartir, generada
@@ -70,7 +71,8 @@ src/
     precios.ts                    Cálculo de totales y despacho
     logistica.ts                  Las 9 comunas y las reglas de envío
     validacion.ts                 Esquemas de Zod
-    mercadopago.ts                Preferencias y validación de la firma del webhook
+    pagos/                        Interfaz de pasarela: flow.ts (activa), flow-firma.ts (+ test),
+                                  mercadopago.ts (registrada, inactiva)
     datos.ts                      Acceso a Supabase
     correo.ts                     Correos transaccionales
     sesion.ts                     Cookie firmada del panel
@@ -86,14 +88,16 @@ docs/                             Contexto del proyecto (fuente de verdad)
 1. **Los precios se calculan en el servidor.** El cliente manda `id` y `cantidad`, nunca un
    precio. `calcularTotales()` solo acepta esos dos campos, y el esquema de Zod es `.strict()`,
    así que un `precio` en el cuerpo hace fallar la petición en vez de ignorarse.
-2. **Ningún secreto llega al navegador.** `env.ts`, `supabase.ts`, `mercadopago.ts` y
+2. **Ningún secreto llega al navegador.** `env.ts`, `supabase.ts`, `pagos/index.ts` y
    `correo.ts` importan `server-only`: importarlos desde un componente cliente rompe el build.
 3. **El webhook valida la firma y es idempotente.** HMAC-SHA256 sobre el manifiesto oficial de
    Mercado Pago; después consulta la API por el estado real, nunca confía en el cuerpo de la
    notificación. La confirmación ocurre dentro de una transacción de Postgres con `for update`
    y un índice único sobre `(pasarela, pago_id)`.
-   La pasarela es intercambiable: `src/lib/pagos/` define la interfaz y Mercado Pago es una
-   implementación (`DECISIONES.md` §"Pasarela de pago detrás de una interfaz").
+   La pasarela es intercambiable: `src/lib/pagos/` define la interfaz; Flow es la activa y
+   Mercado Pago queda registrado (`DECISIONES.md` §"Flow como pasarela activa"). Flow no firma
+   sus avisos: la autenticidad sale de consultar el token a su API con nuestra firma. La firma
+   tiene test: `npm test`.
 4. **El stock se descuenta solo cuando el pago está confirmado**, de forma atómica, dentro de
    `confirmar_pago()` → `descontar_pedido()`. Al crear la preferencia se valida disponibilidad
    pero no se descuenta.

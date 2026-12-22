@@ -11,7 +11,7 @@ const PASOS = [
   { numero: '01', titulo: 'Eliges tu pack', texto: 'Cinco opciones, nada más.' },
   {
     numero: '02',
-    titulo: 'Pagas con Mercado Pago',
+    titulo: 'Pagas con tarjeta',
     texto: 'Débito o crédito. Tu tarjeta nunca pasa por nosotros.',
   },
   {

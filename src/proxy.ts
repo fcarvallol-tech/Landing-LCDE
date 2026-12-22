@@ -12,14 +12,15 @@ import { esCampanaConVariante, leerCampana } from '@/lib/campanas'
  *  3. Sirve la variante de titular que pide el anuncio (`/?c=juntos`), sin
  *     cambiar la URL (docs/12-rediseno.md §6).
  *
- * El webhook de Mercado Pago queda deliberadamente fuera: tiene que poder
- * llamarlo Mercado Pago sin sesión. Su protección es la firma, no una cookie.
+ * Los webhooks de las pasarelas quedan deliberadamente fuera: tiene que poder
+ * llamarlos la pasarela sin sesión. Su protección es verificar el pago contra
+ * la API de la pasarela (y la firma, en Mercado Pago), no una cookie.
  */
 
 /**
  * La CSP arranca en modo `Report-Only`: reporta en la consola sin romper nada.
- * Cuando Felipe verifique en la consola del navegador que el checkout de
- * Mercado Pago, el píxel de Meta y GA funcionan sin avisos, cambia
+ * Cuando Felipe verifique en la consola del navegador que el paso al pago
+ * (Flow), el píxel de Meta y GA funcionan sin avisos, cambia
  * CSP_MODO=bloqueante en Vercel y la protección pasa a ser real.
  * El paso a paso está en PUESTA-EN-MARCHA.md.
  */

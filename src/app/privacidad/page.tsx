@@ -4,6 +4,7 @@ import { MarcoPagina } from '@/components/MarcoPagina'
 import { ProsaLegal } from '@/components/ProsaLegal'
 import { AvisoLegal } from '@/components/AvisoLegal'
 import { NEGOCIO } from '@/lib/negocio'
+import { NOMBRE_PASARELA_ACTIVA } from '@/lib/pagos/pasarela'
 
 export const metadata: Metadata = {
   title: 'Política de privacidad',
@@ -11,7 +12,7 @@ export const metadata: Metadata = {
     'Qué datos recoge La Casa del Estratega, para qué los usa, con quién los comparte, cuánto tiempo los guarda y cómo ejercer tus derechos.',
 }
 
-const ACTUALIZADO = '29 de agosto de 2026'
+const ACTUALIZADO = '22 de diciembre de 2026'
 
 export default function PaginaPrivacidad() {
   return (
@@ -62,7 +63,7 @@ export default function PaginaPrivacidad() {
             No recibimos, no vemos y no almacenamos los datos de tu tarjeta.
           </strong>{' '}
           Ni el número, ni la fecha de vencimiento, ni el código de seguridad. Todo el
-          proceso de pago ocurre dentro del entorno de Mercado Pago. Nosotros solo
+          proceso de pago ocurre dentro del entorno de {NOMBRE_PASARELA_ACTIVA}. Nosotros solo
           recibimos de vuelta un identificador de la transacción y si el pago fue
           aprobado o no.
         </p>
@@ -98,9 +99,9 @@ export default function PaginaPrivacidad() {
         </p>
         <ul>
           <li>
-            <strong>Mercado Pago</strong> (Mercado Pago S.A.), como procesador de pagos.
-            Recibe los datos necesarios para procesar la transacción y actúa como
-            responsable independiente respecto de los datos de tu medio de pago.
+            <strong>{NOMBRE_PASARELA_ACTIVA}</strong>, como procesador de pagos. Recibe los
+            datos necesarios para procesar la transacción, y los datos de tu medio de pago
+            los trata directamente, según sus propias políticas.
           </li>
           <li>
             <strong>Supabase</strong>, como proveedor de la base de datos donde se guarda

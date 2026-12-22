@@ -80,7 +80,7 @@ export type FilaPedido = {
   total: number
   /** Pasarela que procesó el pago ('mercadopago', …). Migración 007. */
   pasarela: string | null
-  /** Id del cobro en la pasarela (en Mercado Pago, la preferencia). */
+  /** Id del cobro en la pasarela (en Flow, el token; en Mercado Pago, la preferencia). */
   cobro_id: string | null
   /** Id del pago en la pasarela. Único junto con `pasarela`. */
   pago_id: string | null

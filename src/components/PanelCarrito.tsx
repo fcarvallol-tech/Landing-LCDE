@@ -247,7 +247,7 @@ export function PanelCarrito() {
               totales={totales}
               onVolver={() => setPaso('carrito')}
               // El pedido ya quedó guardado en el servidor: vaciar el carrito
-              // evita que al volver de Mercado Pago la persona compre dos veces.
+              // evita que al volver de la pasarela de pago la persona compre dos veces.
               alIniciarPago={vaciar}
             />
           )}

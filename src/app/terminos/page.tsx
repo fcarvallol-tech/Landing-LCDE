@@ -6,6 +6,7 @@ import { AvisoLegal } from '@/components/AvisoLegal'
 import { NEGOCIO } from '@/lib/negocio'
 import { COMUNAS, COSTO_ENVIO, ENVIO_GRATIS_DESDE } from '@/lib/logistica'
 import { formatearPrecio } from '@/lib/catalogo'
+import { NOMBRE_PASARELA_ACTIVA } from '@/lib/pagos/pasarela'
 
 export const metadata: Metadata = {
   title: 'Términos y condiciones',
@@ -13,7 +14,7 @@ export const metadata: Metadata = {
     'Condiciones de venta de La Casa del Estratega: precios, pagos, cobertura de despacho, plazos, cambios, devoluciones y derecho a retracto.',
 }
 
-const ACTUALIZADO = '29 de agosto de 2026'
+const ACTUALIZADO = '22 de diciembre de 2026'
 
 export default function PaginaTerminos() {
   return (
@@ -59,18 +60,19 @@ export default function PaginaTerminos() {
         <h2>3. Formas de pago</h2>
         <ul>
           <li>
-            Los pagos se procesan a través de <strong>Mercado Pago</strong>, con tarjeta
-            de débito o crédito.
+            Los pagos se procesan a través de <strong>{NOMBRE_PASARELA_ACTIVA}</strong>, con
+            tarjeta de débito o crédito o con los otros medios que esa plataforma muestre al
+            momento de pagar.
           </li>
           <li>
-            El pago ocurre íntegramente en el entorno de Mercado Pago.{' '}
+            El pago ocurre íntegramente en el entorno de {NOMBRE_PASARELA_ACTIVA}.{' '}
             <strong>
               No recibimos, no vemos ni almacenamos los datos de tu tarjeta
             </strong>
             .
           </li>
           <li>
-            La compra se entiende perfeccionada cuando Mercado Pago nos confirma que el
+            La compra se entiende perfeccionada cuando la plataforma de pago nos confirma que el
             pago fue aprobado. Recién en ese momento se reserva el producto a tu nombre.
           </li>
           <li>Emitimos boleta electrónica, que se envía al correo que registres.</li>

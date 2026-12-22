@@ -3,7 +3,7 @@ import { EstadoPago } from '@/components/EstadoPago'
 import { MarcoPagina } from '@/components/MarcoPagina'
 
 /**
- * Retorno de Mercado Pago.
+ * Retorno de la pasarela: directo desde Mercado Pago, o vía /pago/retorno/flow.
  *
  * La página no confía en los parámetros que trae la URL: el componente
  * consulta el estado real del pedido en nuestro servidor.

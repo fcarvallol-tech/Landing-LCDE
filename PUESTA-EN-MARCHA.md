@@ -181,6 +181,23 @@ Tienes que ver las tres piezas (bolso 10, juego 20, reloj 12) y lo que sale de c
 
 ## Paso 3: Cuenta de Mercado Pago
 
+> **La página ya no cobra con Mercado Pago: cobra con Flow** (desde el 22 de diciembre de 2026).
+> Para Flow no hay que configurar ningún webhook en su panel: la página le dice a Flow adónde
+> avisar en cada cobro. Solo hay que cargar las claves, sin que se vean en pantalla:
+>
+> ```
+> ./scripts/configurar-flow.sh
+> ```
+>
+> Te pide la API Key y la Secret Key (dashboard.flow.cl > Integraciones > API) y deja
+> `FLOW_ENTORNO=sandbox` para probar. Para cobrar de verdad, cambia esa línea a
+> `FLOW_ENTORNO=produccion` y carga las tres variables también en Vercel.
+> Si las variables faltan, la página se ve igual, pero al pagar aparece un aviso que dice
+> cuál falta.
+>
+> Lo que sigue en este paso es de Mercado Pago. Sirve solo mientras queden pagos de Mercado
+> Pago por confirmar.
+
 Acá hay algo que tienes que entender antes de tocar nada, porque es donde más gente se
 equivoca.
 

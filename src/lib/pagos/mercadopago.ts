@@ -1,6 +1,6 @@
 import 'server-only'
 import { createHmac, timingSafeEqual } from 'node:crypto'
-import { env } from '@/lib/env'
+import { configMercadoPago } from '@/lib/env'
 import { PASARELAS } from './pasarela'
 import type {
   CobroCreado,
@@ -31,6 +31,18 @@ import type {
 
 const API = 'https://api.mercadopago.com'
 
+/** Las credenciales, o un error que dice cuál falta. */
+function credenciales() {
+  const config = configMercadoPago()
+  if (!config.ok) throw new Error(`Mercado Pago no está configurado: ${config.problemas.join(', ')}`)
+  return config.valores
+}
+
+function faltaConfiguracion(): string[] {
+  const config = configMercadoPago()
+  return config.ok ? [] : config.problemas
+}
+
 // ── Crear cobro (preferencia) ────────────────────────────────────────────────
 
 type ItemPreferencia = {
@@ -41,7 +53,7 @@ type ItemPreferencia = {
 }
 
 async function crearPreferencia(opciones: SolicitudCobro): Promise<CobroCreado> {
-  const { MP_ACCESS_TOKEN } = env()
+  const { accessToken: MP_ACCESS_TOKEN } = credenciales()
 
   // El costo de despacho viaja como un ítem más. Es la forma más transparente:
   // la persona ve el desglose completo en la pantalla de Mercado Pago y el
@@ -160,7 +172,7 @@ type PagoMP = {
  * solo dice "mira el pago X". Quién dice si está aprobado es esta consulta.
  */
 async function obtenerPago(paymentId: string): Promise<PagoMP | null> {
-  const { MP_ACCESS_TOKEN } = env()
+  const { accessToken: MP_ACCESS_TOKEN } = credenciales()
 
   const respuesta = await fetch(
     `${API}/v1/payments/${encodeURIComponent(paymentId)}`,
@@ -219,7 +231,7 @@ function validarFirmaWebhook(opciones: {
   /** Tolerancia de antigüedad de la notificación, en milisegundos. */
   toleranciaMs?: number
 }): { valida: boolean; motivo?: string } {
-  const { MP_WEBHOOK_SECRET } = env()
+  const { webhookSecret: MP_WEBHOOK_SECRET } = credenciales()
   const { xSignature, xRequestId, dataId } = opciones
 
   if (!xSignature) return { valida: false, motivo: 'sin cabecera x-signature' }
@@ -378,4 +390,5 @@ export const mercadoPago: ProveedorPago = {
   crearCobro: crearPreferencia,
   verificarNotificacion,
   traducirEstado,
+  faltaConfiguracion,
 }

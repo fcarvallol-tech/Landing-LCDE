@@ -13,6 +13,10 @@ import { z } from 'zod'
  *    que dice exactamente qué falta y dónde conseguirlo.
  *  - Si falta una variable opcional, la funcionalidad asociada se apaga sola
  *    y la página sigue funcionando.
+ *  - Las credenciales de las pasarelas de pago son opcionales en este esquema
+ *    y se validan aparte (configFlow, configMercadoPago): que falte la de una
+ *    pasarela no puede tumbar la base de datos, el panel ni la portada. Solo
+ *    falla el cobro, con un mensaje que dice qué falta.
  */
 
 const noVacio = (nombre: string) =>
@@ -20,8 +24,6 @@ const noVacio = (nombre: string) =>
 
 const esquema = z.object({
   // ── Obligatorias para vender ──────────────────────────────────────────────
-  MP_ACCESS_TOKEN: noVacio('MP_ACCESS_TOKEN'),
-  MP_WEBHOOK_SECRET: noVacio('MP_WEBHOOK_SECRET'),
   NEXT_PUBLIC_SUPABASE_URL: noVacio('NEXT_PUBLIC_SUPABASE_URL').pipe(
     z.url('NEXT_PUBLIC_SUPABASE_URL debe ser una URL completa (https://...)'),
   ),
@@ -39,6 +41,15 @@ const esquema = z.object({
   NEXT_PUBLIC_SITE_URL: z
     .url('NEXT_PUBLIC_SITE_URL debe ser una URL completa (https://...)')
     .default('http://localhost:3000'),
+
+  // ── Pasarelas de pago: se validan en configFlow() / configMercadoPago() ──
+  FLOW_API_KEY: z.string().optional(),
+  FLOW_SECRET_KEY: z.string().optional(),
+  FLOW_ENTORNO: z.string().optional(),
+  // Mercado Pago ya no es la activa, pero sigue registrada para confirmar los
+  // pagos que tenga en curso: mientras queden, conviene dejarlas puestas.
+  MP_ACCESS_TOKEN: z.string().optional(),
+  MP_WEBHOOK_SECRET: z.string().optional(),
 
   // ── Opcionales: si faltan, la funcionalidad se apaga ──────────────────────
   RESEND_API_KEY: z.string().trim().optional(),
@@ -73,12 +84,15 @@ export function env(): Entorno {
   if (cache) return cache
 
   const resultado = esquema.safeParse({
-    MP_ACCESS_TOKEN: limpiar(process.env.MP_ACCESS_TOKEN),
-    MP_WEBHOOK_SECRET: limpiar(process.env.MP_WEBHOOK_SECRET),
     NEXT_PUBLIC_SUPABASE_URL: limpiar(process.env.NEXT_PUBLIC_SUPABASE_URL),
     SUPABASE_SERVICE_ROLE_KEY: limpiar(process.env.SUPABASE_SERVICE_ROLE_KEY),
     ADMIN_PASSWORD: limpiar(process.env.ADMIN_PASSWORD),
     ADMIN_SESSION_SECRET: limpiar(process.env.ADMIN_SESSION_SECRET),
+    FLOW_API_KEY: limpiar(process.env.FLOW_API_KEY),
+    FLOW_SECRET_KEY: limpiar(process.env.FLOW_SECRET_KEY),
+    FLOW_ENTORNO: limpiar(process.env.FLOW_ENTORNO),
+    MP_ACCESS_TOKEN: limpiar(process.env.MP_ACCESS_TOKEN),
+    MP_WEBHOOK_SECRET: limpiar(process.env.MP_WEBHOOK_SECRET),
     NEXT_PUBLIC_SITE_URL: limpiar(process.env.NEXT_PUBLIC_SITE_URL),
     RESEND_API_KEY: limpiar(process.env.RESEND_API_KEY),
     MAIL_FROM: limpiar(process.env.MAIL_FROM),
@@ -105,14 +119,55 @@ export function env(): Entorno {
   return cache
 }
 
-/** ¿Están las credenciales mínimas para poder cobrar? */
-export function puedeVender(): boolean {
-  try {
-    env()
-    return true
-  } catch {
-    return false
+// ── Credenciales de las pasarelas ───────────────────────────────────────────
+
+/**
+ * Resultado de validar las credenciales de una pasarela. Si falta algo,
+ * `problemas` dice qué, con el nombre exacto de la variable: es lo que se
+ * loguea y lo que ve quien intenta pagar.
+ */
+export type ConfigPasarela<T> = { ok: true; valores: T } | { ok: false; problemas: string[] }
+
+export const ENTORNOS_FLOW = ['sandbox', 'produccion'] as const
+export type EntornoFlow = (typeof ENTORNOS_FLOW)[number]
+
+/**
+ * Flow: FLOW_API_KEY, FLOW_SECRET_KEY y FLOW_ENTORNO (sandbox | produccion).
+ * Se cargan con scripts/configurar-flow.sh. FLOW_ENTORNO no tiene valor por
+ * defecto a propósito: cobrar de verdad o de prueba tiene que ser explícito.
+ */
+export function configFlow(): ConfigPasarela<{
+  apiKey: string
+  secretKey: string
+  entorno: EntornoFlow
+}> {
+  const apiKey = limpiar(process.env.FLOW_API_KEY)
+  const secretKey = limpiar(process.env.FLOW_SECRET_KEY)
+  const entorno = limpiar(process.env.FLOW_ENTORNO)
+
+  const problemas: string[] = []
+  if (!apiKey) problemas.push('falta FLOW_API_KEY')
+  if (!secretKey) problemas.push('falta FLOW_SECRET_KEY')
+  if (!entorno) problemas.push('falta FLOW_ENTORNO (sandbox o produccion)')
+  else if (!(ENTORNOS_FLOW as readonly string[]).includes(entorno)) {
+    problemas.push(`FLOW_ENTORNO debe ser "sandbox" o "produccion" (vale "${entorno}")`)
   }
+
+  if (problemas.length > 0 || !apiKey || !secretKey) return { ok: false, problemas }
+  return { ok: true, valores: { apiKey, secretKey, entorno: entorno as EntornoFlow } }
+}
+
+/** Mercado Pago: MP_ACCESS_TOKEN para consultar pagos, MP_WEBHOOK_SECRET para validar avisos. */
+export function configMercadoPago(): ConfigPasarela<{ accessToken: string; webhookSecret: string }> {
+  const accessToken = limpiar(process.env.MP_ACCESS_TOKEN)
+  const webhookSecret = limpiar(process.env.MP_WEBHOOK_SECRET)
+
+  const problemas: string[] = []
+  if (!accessToken) problemas.push('falta MP_ACCESS_TOKEN')
+  if (!webhookSecret) problemas.push('falta MP_WEBHOOK_SECRET')
+
+  if (!accessToken || !webhookSecret) return { ok: false, problemas }
+  return { ok: true, valores: { accessToken, webhookSecret } }
 }
 
 /** El correo es opcional: si no hay API key, no se envía nada y no se rompe nada. */

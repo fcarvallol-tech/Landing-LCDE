@@ -80,11 +80,11 @@ pequeña; incluir la fuente **suma** confianza, no resta.
 
 1. **Hero** — Titular emocional + subtítulo + CTA "Ver los packs" + franja de cobertura.
 2. **Franja de confianza** — Despacho gratis desde $39.990 · Entrega personal en 9 comunas ·
-   Pago seguro con Mercado Pago · Coordinación por WhatsApp.
+   Pago con tarjeta · Coordinación por WhatsApp.
 3. **Por qué el ajedrez** — Sección oscura, los 5 bloques de beneficios con su fuente.
 4. **Los packs** — Las 4 cajas + el reloj suelto. Cards con foto, contenido, edad, precio,
    badge de stock, botón. Pack Portátil marcado "Más elegido", Pack Completo con acento dorado.
-5. **Cómo funciona** — 3 pasos: Eliges tu pack → Pagas seguro con Mercado Pago →
+5. **Cómo funciona** — 3 pasos: Eliges tu pack → Pagas con tarjeta →
    Te escribimos por WhatsApp y te lo llevamos.
 6. **Datos curiosos** — Franja liviana con 3–4 tarjetas de la sección B.
 7. **"No necesitas saber jugar"** — Resuelve la objeción principal del papá/mamá.
@@ -130,8 +130,13 @@ Te escribimos por WhatsApp dentro de 24 horas hábiles para coordinar día y hor
 La mayoría de los pedidos se entrega entre 1 y 3 días hábiles.
 
 **¿Cómo puedo pagar?**
-Con tarjeta de débito o crédito a través de Mercado Pago. Nunca vemos ni guardamos los
-datos de tu tarjeta: el pago ocurre en el entorno seguro de Mercado Pago.
+Con tarjeta de débito o crédito. Al pagar vas a ver también los otros medios disponibles,
+como transferencia. Nunca vemos ni guardamos los datos de tu tarjeta: el pago ocurre en una
+plataforma de pago segura, fuera de este sitio.
+
+> Los textos de venta hablan de **tarjeta**, no de la marca de la pasarela, para no depender
+> de ella. La marca aparece solo en "Procesado por …" bajo el botón (sale de
+> `src/lib/pagos/pasarela.ts`) y en los legales, que deben nombrar al procesador real.
 
 **Mi hijo nunca ha jugado. ¿Sirve igual?**
 Sí. El ajedrez se aprende jugando y las reglas básicas se explican en una tarde.
@@ -179,7 +184,7 @@ retracto de 10 días** que la Ley 19.496 del consumidor contempla para compras a
 en Chile.
 
 **Política de privacidad** debe cubrir: qué datos se recogen y para qué, base de tratamiento,
-que Mercado Pago actúa como procesador de pagos, que no almacenamos datos de tarjeta, plazo
+quién actúa como procesador de pagos (hoy Flow), que no almacenamos datos de tarjeta, plazo
 de conservación, uso de cookies y píxeles, y cómo ejercer derechos escribiendo a
 `fcarvallo@lacasadelestratega.cl`.
 

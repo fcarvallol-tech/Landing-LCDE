@@ -12,6 +12,12 @@ import type { IdPasarela } from './pasarela'
  *                           de la API de la pasarela y no del cuerpo recibido.
  *   3. traducirEstado       pasar el estado propio de la pasarela a uno de los
  *                           nuestros.
+ *   4. faltaConfiguracion   qué credenciales faltan, para que el checkout falle
+ *                           ANTES de crear el pedido y diga qué falta.
+ *
+ * Y, solo si la pasarela devuelve a la persona con un token en vez de a
+ * nuestras URLs de éxito/pendiente/error (Flow), `consultarRetorno`: lo usa
+ * /pago/retorno/<id> para saber adónde mandarla.
  *
  * Lo que NO es de la pasarela, porque es nuestro y no cambia al cambiarla,
  * vive fuera de esta carpeta: el registro del pedido (src/lib/datos.ts), la
@@ -29,6 +35,17 @@ export interface ProveedorPago {
   verificarNotificacion(notificacion: NotificacionEntrante): Promise<NotificacionVerificada>
 
   traducirEstado(estadoPasarela: string): EstadoPagoInterno
+
+  /** Vacío si está lista para cobrar; si no, qué falta (p. ej. "falta FLOW_API_KEY"). */
+  faltaConfiguracion(): string[]
+
+  /**
+   * Opcional. La petición con que la pasarela devuelve a la persona, tal como
+   * llegó. Devuelve el pago consultado a la API (nunca leído de la petición),
+   * o null si la petición no trae nada con que consultar. Lanza si la
+   * consulta falla.
+   */
+  consultarRetorno?(retorno: NotificacionEntrante): Promise<PagoVerificado | null>
 }
 
 /** Lo que nuestro checkout sabe del cobro. Montos en CLP, enteros. */
@@ -46,6 +63,12 @@ export type SolicitudCobro = {
     exito: string
     pendiente: string
     error: string
+    /**
+     * Para las pasarelas que devuelven a la persona a UNA sola URL con un token
+     * (Flow): /pago/retorno/<id>, que consulta el estado y redirige a una de
+     * las tres de arriba. Las demás la ignoran.
+     */
+    retorno: string
     /** Adónde la pasarela debe mandar sus notificaciones. */
     notificacion: string
   }

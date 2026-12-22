@@ -102,6 +102,21 @@ export async function POST(peticion: NextRequest) {
     return error('Tu carrito está vacío.', 400)
   }
 
+  // ── Pasarela lista para cobrar ────────────────────────────────────────────
+  // Antes de tocar la base: sin credenciales no se crea un pedido que nadie
+  // va a poder pagar. Se dice exactamente qué falta (nombres de variables,
+  // nunca valores), en el log y en la respuesta.
+  const pasarela = pasarelaActiva()
+  const faltan = pasarela.faltaConfiguracion()
+  if (faltan.length > 0) {
+    console.error(`[checkout] ${pasarela.id} sin configurar: ${faltan.join(', ')}`)
+    return error(
+      `El pago todavía no está habilitado en el sitio (${pasarela.nombre}: ${faltan.join(', ')}). ` +
+        'Escríbenos por WhatsApp y te ayudamos con tu compra.',
+      503,
+    )
+  }
+
   // ── d. Verificar stock, sin descontar ─────────────────────────────────────
   // Sobre el carrito COMPLETO y por componente (docs/14): 1 Portátil + 1 Desafío piden
   // 2 juegos. Se valida exactamente lo que se va a guardar en pedido_items,
@@ -162,8 +177,6 @@ export async function POST(peticion: NextRequest) {
 
   // ── f. Crear el cobro en la pasarela ──────────────────────────────────────
   // Qué pasarela es da igual acá: recibe nuestros datos y devuelve una URL.
-  const pasarela = pasarelaActiva()
-
   try {
     const cobro = await pasarela.crearCobro({
       pedidoId: pedido.id,
@@ -185,6 +198,7 @@ export async function POST(peticion: NextRequest) {
         exito: `${SITIO_URL}/pago/exito?pedido=${pedido.id}`,
         pendiente: `${SITIO_URL}/pago/pendiente?pedido=${pedido.id}`,
         error: `${SITIO_URL}/pago/error?pedido=${pedido.id}`,
+        retorno: `${SITIO_URL}/pago/retorno/${pasarela.id}`,
         notificacion: `${SITIO_URL}/api/webhooks/${pasarela.id}`,
       },
     })

@@ -9,9 +9,9 @@ import { compraConfirmada } from '@/lib/eventos'
 import { Rey, Peon } from '@/components/Piezas'
 
 /**
- * Estado del pago tras volver de Mercado Pago (docs/05-arquitectura.md §7).
+ * Estado del pago tras volver de la pasarela (docs/05-arquitectura.md §7).
  *
- * Esta pantalla NO confirma el pago por sí sola. La redirección de Mercado Pago
+ * Esta pantalla NO confirma el pago por sí sola. La redirección de la pasarela
  * es solo eso: una redirección, y sus parámetros vienen en la URL, donde
  * cualquiera puede escribir lo que quiera. Lo único que confirma un pago es el
  * webhook, y lo único en lo que confía esta página es el estado guardado en
@@ -35,7 +35,9 @@ export function EstadoPago({
 }) {
   const [pedido, setPedido] = useState<Respuesta | null>(null)
   const [consultando, setConsultando] = useState(Boolean(pedidoId))
-  const [seRindio, setSeRindio] = useState(false)
+  // Sin pedido no hay nada que consultar: se muestra de entrada el texto de
+  // "sigue en proceso", en vez de un "confirmando…" que nunca termina.
+  const [seRindio, setSeRindio] = useState(!pedidoId)
   const pixelDisparado = useRef(false)
 
   useEffect(() => {
@@ -175,8 +177,8 @@ export function EstadoPago({
     >
       {consultando || !seRindio ? (
         <p className="text-lg" aria-live="polite">
-          Dale unos segundos. No cierres esta página: se actualiza sola apenas Mercado
-          Pago nos confirme.
+          Dale unos segundos. No cierres esta página: se actualiza sola apenas se
+          confirme el pago.
         </p>
       ) : (
         <p className="text-lg" aria-live="polite">

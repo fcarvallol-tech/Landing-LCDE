@@ -7,7 +7,7 @@
 
 const PUNTOS = [
   { titulo: 'Entrega en persona', detalle: 'No un courier.' },
-  { titulo: 'Pago con Mercado Pago', detalle: 'No vemos tu tarjeta.' },
+  { titulo: 'Pago con tarjeta', detalle: 'Nunca vemos sus datos.' },
   { titulo: 'Coordinamos por WhatsApp', detalle: 'Dentro de 24 horas.' },
   { titulo: 'Boleta por correo', detalle: 'Con la confirmación.' },
 ]

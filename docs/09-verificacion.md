@@ -702,3 +702,76 @@ En Postgres desechable y contra `next start` del build nuevo. No se tocó la bas
 | `/comprar/inventado` | 404 |
 | Sitemap y enlaces de la portada y `/jugadores` | Solo slugs |
 | Nombres antiguos en el HTML de `/`, `/?c=juntos`, `/jugadores`, `/comprar/pack-completo` y `/terminos` | Ninguno |
+
+## Flow como pasarela activa (22 de diciembre de 2026)
+
+Sin credenciales de Flow: hoy no existen en `.env.local` (se cargan con
+`scripts/configurar-flow.sh`). Nada de esto llamó a Flow ni escribió en la base.
+
+### Verificado
+
+| Prueba | Resultado |
+|---|---|
+| `npm test`: firma de Flow con el ejemplo de la documentación (`amount5000apiKeyXXXX-XXXX-XXXXcurrencyCLP`), orden por nombre, `s` excluido, HMAC-SHA256 hex, sin codificar para URL | 7/7 |
+| `tsc --noEmit` y `npm run build` sin las variables de Flow | OK; aparece `ƒ /pago/retorno/[pasarela]` |
+| `/`, `/terminos`, `/privacidad`, `/jugadores`, una ficha, `/pago/exito`, `/pendiente`, `/error` con `next start`, sin variables de Flow | 200 en todas |
+| "Mercado Pago" en el HTML de esas páginas | Ninguna vez |
+| Franja, paso 02, FAQ, descripción del sitio | Textos nuevos, sin marca |
+| Términos y privacidad | Nombran a Flow, fecha 22 de diciembre de 2026 |
+| `POST /api/checkout` válido sin variables de Flow | 503: "El pago todavía no está habilitado en el sitio (Flow: falta FLOW_API_KEY, falta FLOW_SECRET_KEY, falta FLOW_ENTORNO …)". No se crea pedido: la comprobación va antes de la base |
+| `/pago/retorno/flow` sin token (GET y POST) | 303 → `/pago/error` |
+| `/pago/retorno/flow` con token en el query string (GET y POST) o en el cuerpo (POST) | Consulta a Flow → sin credenciales, falla → 303 → `/pago/pendiente` |
+| `/pago/retorno/mercadopago` y `/pago/retorno/otra` | 404 |
+| `/pago/pendiente` sin pedido | "Tu pago sigue en proceso", sin quedarse en "confirmando…" |
+| `POST /api/webhooks/flow` sin token / con token sin credenciales | 401 / 500 (Flow reintenta) |
+| `POST /api/webhooks/mercadopago` sin firma | 401, como antes |
+| El token no aparece en el log del servidor | Confirmado |
+
+**`flow.ts` contra un `fetch` simulado** (script desechable, fuera del repo, con credenciales
+inventadas):
+
+| Prueba | Resultado |
+|---|---|
+| `payment/create`: POST, `application/x-www-form-urlencoded`, a `sandbox.flow.cl/api` | OK |
+| Parámetros: `amount`, `apiKey`, `commerceOrder`, `currency`, `email`, `s`, `subject`, `urlConfirmation`, `urlReturn`; **sin `paymentMethod`** | OK |
+| `s` recalculada de forma independiente | Coincide |
+| URL de pago | `url + "?token=" + token` |
+| Total que no suma líneas + despacho | Se rechaza sin llamar a Flow |
+| `getStatus`: GET con `apiKey`, `token`, `s` firmados | OK |
+| Notificación con estado 2 | `pago`: pedido = `commerceOrder`, pago = `flowOrder`, monto, CLP → `pagado` |
+| Flow responde 401 | Lanza (webhook 500), el mensaje no contiene el token |
+| `getStatus` responde 405 a GET | Repite como POST, firmado, y sigue con POST |
+| Estados 1/2/3/4/otro | pendiente / pagado / rechazado / cancelado / otro |
+| `FLOW_ENTORNO=prod` | "FLOW_ENTORNO debe ser \"sandbox\" o \"produccion\"" |
+
+### Pendiente: probar contra el sandbox real de Flow
+
+Basado en la lista de `docs/15-flow.md`. Requiere `./scripts/configurar-flow.sh` con
+`FLOW_ENTORNO=sandbox` y la página publicada en una URL a la que Flow pueda llegar
+(`NEXT_PUBLIC_SITE_URL`; `localhost` no le sirve a Flow para notificar).
+
+1. **La firma contra Flow de verdad.** El test confirma el algoritmo documentado. Falta que
+   `payment/create` responda 200. Un 401 en todas las llamadas es la firma.
+2. **Método real de `payment/getStatus`.** Se usa GET. Si en el log aparece
+   `[flow] payment/getStatus no acepta GET: se usa POST`, es POST: anotarlo en docs/15 y
+   dejarlo fijo en `flow.ts`.
+3. **Método y parámetros reales de `urlReturn`.** Ver en el log de Vercel si `/pago/retorno/flow`
+   llega por GET o POST y si el token viene en el cuerpo o en la URL. Las dos formas funcionan;
+   anotar cuál es en docs/15.
+4. **`commerceOrder` repetido.** En nuestro flujo no pasa (cada intento es un pedido nuevo), pero
+   conviene saber qué responde Flow. Se puede probar con una llamada firmada a mano con un
+   `commerceOrder` ya usado.
+5. **Notificación repetida.** Pagar un pedido y reenviar la notificación (o esperar el reintento
+   de Flow): el stock debe descontarse una sola vez y la segunda respuesta debe ser
+   `ya_procesado`.
+6. **Pago rechazado.** Con un medio de prueba que rechace: el pedido debe quedar `rechazado`,
+   sin tocar el stock, y la persona debe llegar a `/pago/error`.
+7. **Además, de este lado:**
+   - Pago aprobado de punta a punta: `/pago/exito` muestra "Tu pedido está confirmado",
+     llegan los dos correos y el stock baja según la receta.
+   - Que la notificación llegue antes que el comprador no cambia nada: `/pago/exito` muestra
+     pagado igual.
+   - Qué medios muestra Flow sin `paymentMethod` (deberían ser todos los de la cuenta).
+   - Que `amount` vuelva en `getStatus` como número entero en CLP (el webhook lo compara con
+     el total del pedido; si no calza, queda en `revisar`).
+   - Con la CSP en modo bloqueante: ir a Flow y volver sin avisos en la consola.

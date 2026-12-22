@@ -10,6 +10,7 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "node scripts/escanear-fotos.mjs && tsc --noEmit",
+    "test": "node --test 'src/**/*.test.ts'",
     "fotos": "node scripts/escanear-fotos.mjs"
   },
   "dependencies": {

@@ -10,7 +10,8 @@ import { correoAlAdmin, correoAlComprador } from '@/lib/correo'
 import { ipDe, verificarLimite } from '@/lib/limite'
 
 /**
- * POST /api/webhooks/<pasarela>   (hoy: /api/webhooks/mercadopago)
+ * POST /api/webhooks/<pasarela>   (/api/webhooks/flow, y /api/webhooks/mercadopago
+ *                                  para los pagos de MP que sigan en curso)
  *
  * Cadena de confianza (docs/05 §6 y docs/06 §3):
  *
