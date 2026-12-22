@@ -171,6 +171,35 @@ function direccionCompleta(pedido: PedidoConItems): string {
 
 // ── Correo al comprador ─────────────────────────────────────────────────────
 
+/**
+ * Condiciones de la compra, en la confirmación escrita (art. 12 A de la
+ * Ley 19.496). Si la confirmación no las informa, el plazo de retracto se
+ * extiende de 10 a 90 días. Por eso van siempre: enlace a los términos y el
+ * derecho a retracto con la forma de ejercerlo. Ver DECISIONES.md.
+ */
+function urlTerminos(): string {
+  return `${SITIO_URL}/terminos`
+}
+
+function textoRetracto(numero: number): string {
+  return (
+    'Tienes derecho a retracto: puedes poner término a esta compra dentro de los ' +
+    '10 días siguientes a la recepción del producto (artículo 3° bis de la ' +
+    `Ley N° 19.496). Para ejercerlo, escríbenos a ${NEGOCIO.email} o por WhatsApp ` +
+    `al ${NEGOCIO.whatsappVisible}, indicando tu número de pedido (#${numero}).`
+  )
+}
+
+function bloqueCondiciones(pedido: PedidoConItems): string {
+  return `<h2 style="margin:24px 0 8px;font-size:15px;text-transform:uppercase;letter-spacing:0.06em;color:${C.gris};">Condiciones de tu compra</h2>
+<p style="margin:0 0 10px;font-size:14px;">
+Tienes <strong style="color:${C.carbon};">derecho a retracto</strong>: puedes poner término a esta compra dentro de los <strong style="color:${C.carbon};">10 días</strong> siguientes a la recepción del producto (artículo 3° bis de la Ley N° 19.496). Para ejercerlo, escríbenos a <a href="mailto:${NEGOCIO.email}" style="color:${C.terracota};">${NEGOCIO.email}</a> o por WhatsApp al ${NEGOCIO.whatsappVisible}, indicando tu número de pedido (#${pedido.numero}).
+</p>
+<p style="margin:0;font-size:14px;">
+Esta compra se rige por nuestros <a href="${urlTerminos()}" style="color:${C.terracota};">Términos y condiciones</a>, donde están también la garantía legal, los cambios y las devoluciones.
+</p>`
+}
+
 export async function correoAlComprador(pedido: PedidoConItems): Promise<boolean> {
   const nombrePila = pedido.nombre.split(' ')[0] ?? pedido.nombre
 
@@ -209,6 +238,8 @@ ${pedido.mensaje_regalo ? `<p style="margin:0;font-size:14px;font-style:italic;"
     : ''
 }
 
+${bloqueCondiciones(pedido)}
+
 <div style="margin:26px 0 0;padding-top:18px;border-top:1px solid ${C.borde};">
 <p style="margin:0 0 10px;font-size:15px;">¿Alguna duda? Respóndele a este correo o escríbenos por WhatsApp.</p>
 <a href="https://wa.me/${NEGOCIO.whatsappNumero}" style="display:inline-block;background:${C.terracota};color:${C.crema};text-decoration:none;padding:11px 22px;border-radius:8px;font-weight:700;font-size:15px;">Escribirnos por WhatsApp</a>
@@ -231,6 +262,10 @@ ${pedido.mensaje_regalo ? `<p style="margin:0;font-size:14px;font-style:italic;"
     `Total: ${formatearPrecio(pedido.total)}`,
     '',
     `Dirección de entrega: ${direccionCompleta(pedido)}`,
+    '',
+    'Condiciones de tu compra:',
+    textoRetracto(pedido.numero),
+    `Esta compra se rige por nuestros Términos y condiciones: ${urlTerminos()}`,
     '',
     `${NEGOCIO.nombre} · ${NEGOCIO.email} · WhatsApp ${NEGOCIO.whatsappVisible}`,
   ].join('\n')

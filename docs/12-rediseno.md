@@ -70,6 +70,8 @@ Cuatro puntos donde la gente se cae, para una tienda donde casi nadie compra dos
   compra** con ese pack ya seleccionado y el formulario de entrega a la vista.
 - En esa misma pantalla, el upsell: la barra de progreso hacia los $39.990 y un bloque
   `Súmale el reloj y te llevas el despacho gratis` con un botón para agregarlo sin salir.
+  *(Corregido el 22 de diciembre de 2026, docs/17 §2: el texto lidera con el producto y
+  solo menciona el despacho gratis cuando lo que falta no supera el costo del despacho.)*
 - El carrito **sigue existiendo** para quien quiera sumar varias cosas, pero deja de ser
   el camino obligatorio.
 - Al llegar desde el botón de una tarjeta, el formulario debe estar visible sin scroll

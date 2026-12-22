@@ -124,7 +124,11 @@ export default function PaginaPrivacidad() {
         </ul>
         <p>
           Algunos de estos proveedores procesan información en servidores ubicados fuera
-          de Chile, principalmente en Estados Unidos.
+          de Chile, principalmente en Estados Unidos. Esas transferencias internacionales
+          se hacen al amparo de las <strong>cláusulas contractuales de protección de
+          datos</strong> de cada proveedor (sus acuerdos de tratamiento de datos por
+          encargo), que los obligan a tratar tus datos solo para prestarnos el servicio y
+          a protegerlos con medidas de seguridad adecuadas.
         </p>
 
         <h2>7. Cuánto tiempo los guardamos</h2>
@@ -170,8 +174,11 @@ export default function PaginaPrivacidad() {
           completos en los archivos de registro del sistema.
         </p>
         <p>
-          Ningún sistema es infalible. Si llegara a producirse un incidente que afecte tus
-          datos, te lo comunicaremos.
+          Ningún sistema es infalible. Si llegara a producirse un incidente de seguridad
+          que afecte tus datos, lo comunicaremos{' '}
+          <strong>sin dilaciones indebidas</strong> a la{' '}
+          <strong>Agencia de Protección de Datos Personales</strong> y a ti, y dejaremos
+          registro de esa comunicación.
         </p>
 
         <h2>10. Tus derechos</h2>
@@ -192,19 +199,33 @@ export default function PaginaPrivacidad() {
             comunicaciones comerciales o retirar el consentimiento para las cookies de
             medición.
           </li>
+          <li>
+            <strong>Portabilidad:</strong> recibir una copia de tus datos en un formato
+            estructurado y de uso común, o pedir que se la enviemos a otro responsable.
+          </li>
+          <li>
+            <strong>Bloqueo:</strong> pedir que suspendamos temporalmente el tratamiento de
+            tus datos mientras se resuelve una solicitud de rectificación, eliminación u
+            oposición.
+          </li>
         </ul>
         <p>
           Para ejercerlos, escribe a{' '}
           <a href={`mailto:${NEGOCIO.email}`}>{NEGOCIO.email}</a> indicando tu nombre y el
-          número de pedido, si lo tienes. Te responderemos a la brevedad.
+          número de pedido, si lo tienes. Te responderemos dentro de un plazo de{' '}
+          <strong>30 días corridos</strong>, prorrogable por una sola vez por otros 30
+          días. Las solicitudes de bloqueo temporal las resolvemos dentro de{' '}
+          <strong>2 días hábiles</strong>.
         </p>
 
         <h2>11. Menores de edad</h2>
         <p>
           Nuestros productos están pensados como regalos para niños, pero{' '}
           <strong>las compras las realizan personas adultas</strong>. No recogemos
-          deliberadamente datos de menores de edad. Si crees que un menor nos entregó datos
-          personales, escríbenos y los eliminaremos.
+          deliberadamente datos de <strong>menores de 14 años</strong>, que según la ley
+          solo pueden tratarse con la autorización de sus padres o representantes. Si
+          crees que un menor de 14 años nos entregó datos personales, escríbenos y los
+          eliminaremos.
         </p>
 
         <h2>12. Cambios a esta política</h2>

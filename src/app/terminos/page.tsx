@@ -139,8 +139,7 @@ export default function PaginaTerminos() {
           protección de los derechos de los consumidores, tratándose de compras
           realizadas por medios electrónicos, tienes derecho a{' '}
           <strong>poner término unilateralmente al contrato dentro del plazo de 10 días
-          contados desde la recepción del producto</strong>, siempre que no hayamos
-          dispuesto expresamente lo contrario.
+          contados desde la recepción del producto</strong>.
         </p>
         <ul>
           <li>
@@ -167,15 +166,18 @@ export default function PaginaTerminos() {
         <h2>8. Garantía legal, cambios y devoluciones</h2>
         <ul>
           <li>
-            Si el producto llega dañado, incompleto o con fallas, avísanos dentro de los{' '}
-            <strong>primeros 3 días</strong> desde la entrega y lo cambiamos sin costo.
+            Todos nuestros productos tienen la{' '}
+            <strong>garantía legal de 6 meses</strong> establecida en la Ley N° 19.496,
+            contados desde la recepción. Si el producto presenta fallas o deficiencias,
+            puedes optar entre la reparación gratuita, la reposición del producto o la
+            devolución de lo pagado.
           </li>
           <li>
-            Sin perjuicio de lo anterior, se aplica la{' '}
-            <strong>garantía legal de 6 meses</strong> establecida en la Ley N° 19.496,
-            que te permite optar entre la reparación gratuita, la reposición del producto
-            o la devolución de lo pagado cuando el producto presenta fallas o
-            deficiencias.
+            Además, como <strong>cortesía voluntaria</strong> que se suma a la garantía
+            legal: si el producto llega dañado o incompleto y nos avisas dentro de los
+            primeros 3 días desde la entrega, te lo cambiamos sin costo.
+            Pasado ese plazo no pierdes ningún derecho: sigue vigente la garantía legal de
+            6 meses.
           </li>
           <li>
             No se aceptan devoluciones por daños causados por uso indebido, golpes o

@@ -168,6 +168,9 @@ Sí. Marca la opción "es un regalo" al comprar y puedes dejarnos un mensaje par
 Confirmación del pago, detalle de productos, total, dirección de entrega, y la frase clave:
 *"Te escribimos por WhatsApp dentro de 24 horas para coordinar la entrega."*
 Firma con el correo y el WhatsApp reales. HTML sobrio en la paleta de la marca.
+Obligatorio (art. 12 A, Ley 19.496): un bloque **"Condiciones de tu compra"** con el enlace a
+`/terminos` y el derecho a retracto de 10 días desde la recepción, con cómo ejercerlo (correo
+o WhatsApp indicando el número de pedido). Sin eso el plazo de retracto sube a 90 días.
 
 **A Felipe (asunto: "Nuevo pedido #NN — COMUNA — $TOTAL")**
 Todos los datos de entrega, teléfono como link `wa.me`, productos, total, y link directo al
@@ -181,7 +184,14 @@ panel. La comuna en el asunto para que ordene la ruta desde el inbox.
 con IVA incluido, formas de pago, cobertura de despacho limitada a las 9 comunas, plazos de
 entrega estimados (no garantizados), política de cambios y devoluciones, y el **derecho a
 retracto de 10 días** que la Ley 19.496 del consumidor contempla para compras a distancia
-en Chile.
+en Chile. El retracto se afirma sin condiciones: desde la Ley 21.398 el vendedor no puede
+excluirlo en la venta de productos. La garantía legal de 6 meses va primero; los 3 días de
+cambio sin costo son una cortesía adicional, nunca una condición (docs/16).
+
+La política de privacidad sigue la **Ley 21.719** (vigente desde el 1 de diciembre de 2026):
+derechos de portabilidad y bloqueo, plazo de respuesta de 30 días corridos prorrogables una
+vez y 2 días hábiles para el bloqueo, garantía de las transferencias internacionales, aviso
+de brechas también a la Agencia, y umbral de 14 años para menores.
 
 **Política de privacidad** debe cubrir: qué datos se recogen y para qué, base de tratamiento,
 quién actúa como procesador de pagos (hoy Flow), que no almacenamos datos de tarjeta, plazo

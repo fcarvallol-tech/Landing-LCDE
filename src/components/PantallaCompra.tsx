@@ -13,6 +13,7 @@ import { FotoProducto } from '@/components/FotoProducto'
 import { GaleriaProducto } from '@/components/GaleriaProducto'
 import { FichaMedidas } from '@/components/FichaMedidas'
 import { calcularEnvio } from '@/lib/precios'
+import { COSTO_ENVIO } from '@/lib/logistica'
 
 /**
  * Ficha de producto + compra (docs/12-rediseno.md §4 y docs/13 §2).
@@ -260,7 +261,11 @@ export function PantallaCompra({ id }: { id: IdProducto }) {
           {sugerencia && (
             <div className="mt-4 rounded-xl border-2 border-dashed border-[var(--color-terracota)] bg-[var(--color-crema)] p-4">
               <p className="font-[family-name:var(--font-display)] text-[0.9375rem] leading-snug text-[var(--color-carbon)]">
-                {tituloSugerencia(sugerencia.id, sugerencia.daEnvioGratis)}
+                {textoSugerencia(
+                  sugerencia.id,
+                  sugerencia.daEnvioGratis,
+                  totales.faltaParaEnvioGratis,
+                )}
               </p>
               <div className="mt-3 flex items-center gap-3">
                 <div className="relative size-12 shrink-0 overflow-hidden rounded-lg bg-[var(--color-beige)]">
@@ -338,7 +343,19 @@ export function PantallaCompra({ id }: { id: IdProducto }) {
   )
 }
 
-function tituloSugerencia(id: IdProducto, daEnvioGratis: boolean): string {
-  const que = id === 'reloj' ? 'el reloj' : `un ${CATALOGO[id].nombre}`
-  return daEnvioGratis ? `Súmale ${que} y te llevas el despacho gratis` : `Súmale ${que}`
+/**
+ * Texto de la sugerencia (docs/17-revision-conversion.md §2).
+ *
+ * Se lidera con el producto, no con el ahorro. El despacho gratis se menciona
+ * solo como remate y solo cuando lo que falta para alcanzarlo no supera el
+ * costo del despacho: pedir $24.990 para ahorrar $3.990 no es un argumento.
+ * Qué producto se sugiere lo sigue decidiendo src/lib/sugerencia.ts.
+ */
+function textoSugerencia(id: IdProducto, daEnvioGratis: boolean, falta: number): string {
+  const argumento =
+    id === 'reloj'
+      ? 'Súmale el reloj: con reloj, los dos juegan contra el tiempo.'
+      : `Súmale un ${CATALOGO[id].nombre}: un segundo tablero, para tener uno en casa y otro para regalar.`
+  const mencionarDespacho = daEnvioGratis && falta <= COSTO_ENVIO
+  return mencionarDespacho ? `${argumento} Y el despacho te queda gratis.` : argumento
 }

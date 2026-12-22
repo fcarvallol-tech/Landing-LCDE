@@ -623,3 +623,41 @@ la documentación oficial, con lo no verificado marcado. Nada se tomó de memori
 - **CSP** (`src/proxy.ts`): sin cambios. El paso a Flow es una navegación (`window.location`) y
   el regreso es un POST desde la página de Flow hacia nosotros; ninguno de los dos lo restringe
   nuestra CSP. Los dominios de Mercado Pago quedan mientras siga registrada.
+
+## Revisión legal y de conversión (22 de diciembre de 2026, `docs/16` y `docs/17`)
+
+Se aplicó lo que no requiere una decisión de Felipe. Quedan fuera: la entrega de Navidad, las
+fotos, la razón social, el RUT y el domicilio, la información del art. 32 y los DPA.
+
+- **Términos §7:** se quitó "siempre que no hayamos dispuesto expresamente lo contrario". El
+  retracto de 10 días se afirma sin condición (Ley 21.398).
+- **Términos §8:** primero la garantía legal de 6 meses; después, los 3 días de cambio sin
+  costo como cortesía voluntaria, con la aclaración explícita de que pasado ese plazo no se
+  pierde ningún derecho. Se conservó "sin costo", sin agregar promesas nuevas.
+- **Privacidad §6, §9, §10 y §11:** transferencias al amparo de las cláusulas contractuales
+  de protección de datos de cada proveedor; aviso de brechas a la Agencia de Protección de
+  Datos Personales y al afectado, sin dilaciones indebidas y con registro; portabilidad y
+  bloqueo; 30 días corridos prorrogables una vez, 2 días hábiles para el bloqueo; umbral de
+  14 años. **Ojo:** §6 dice que las transferencias se hacen bajo las cláusulas de los
+  proveedores. Eso es verdad solo cuando Felipe haya aceptado los DPA de Flow, Supabase,
+  Vercel y Resend (docs/16, punto 10).
+- **Sugerencia de despacho gratis:** `sugerencia.ts` no cambió: sigue decidiendo qué producto
+  sugerir. Cambió solo el texto, en `PantallaCompra.tsx`. Lidera con el producto ("Súmale el
+  reloj: con reloj, los dos juegan contra el tiempo.") y agrega "Y el despacho te queda
+  gratis." solo si sumarlo alcanza el umbral **y** lo que falta no supera `COSTO_ENVIO`. Con
+  los precios de hoy esa segunda condición casi nunca se da, que es justamente el punto. La
+  barra de progreso ("Te faltan $X para el despacho gratis") se mantiene: es información, no
+  argumento de venta.
+- **Imagen de compartir (`/og`):** la causa era que, al existir `public/og.jpg`, la ruta
+  redirigía a esa foto tal cual, que es solo el tablero. Ahora la foto se usa como fondo (su
+  mitad izquierda es oscura y vacía) y encima va siempre el logo, el nombre, "Packs de
+  ajedrez para regalar", el precio desde (mínimo del catálogo), la entrega en persona en las
+  N comunas de Santiago (de `COMUNAS`) y el despacho gratis desde el umbral. Dice "comunas de
+  Santiago" y no "Santiago oriente", porque Santiago Centro y Huechuraba no son del oriente.
+  WhatsApp guarda en caché la vista previa de un link ya compartido: un link nuevo, o el
+  mismo con `?v=2`, muestra la imagen nueva.
+- **Correo al comprador (art. 12 A):** nuevo bloque "Condiciones de tu compra", en HTML y en
+  texto plano. Lleva el retracto de 10 días desde la recepción, cómo ejercerlo (correo o
+  WhatsApp con el número de pedido) y el enlace absoluto a `/terminos`. El correo igual no
+  sale mientras `RESEND_API_KEY` esté vacía: configurar Resend sigue bloqueando el
+  lanzamiento (docs/16).
