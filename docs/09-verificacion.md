@@ -775,3 +775,63 @@ Basado en la lista de `docs/15-flow.md`. Requiere `./scripts/configurar-flow.sh`
    - Que `amount` vuelva en `getStatus` como número entero en CLP (el webhook lo compara con
      el total del pedido; si no calza, queda en `revisar`).
    - Con la CSP en modo bloqueante: ir a Flow y volver sin avisos en la consola.
+
+## Revisión de seguridad de la integración de Flow — 22 de diciembre de 2026
+
+Revisión de lectura, sin ejecutar nada contra Flow. Hecha por Claude
+(supervisión), no por quien escribió el código.
+
+### Lo que se verificó y está correcto
+
+**Un token falso no puede producir un pago.** `pagoDelToken()` nunca lee el
+estado de la petición entrante: siempre consulta `payment/getStatus` con
+nuestra `apiKey` y nuestra firma. Un token de otro comercio, o inventado, no
+existe bajo nuestra cuenta y la llamada falla. Es la propiedad que reemplaza a
+la firma entrante que sí tiene Mercado Pago.
+
+**El monto se compara y falla cerrado.** `confirmar_pago` (migración 007,
+paso 4) compara `p_monto` con `pedidos.total`. Si no calza, el pedido pasa a
+`revisar`, **no se descuenta stock** y queda anotado en `notas_internas`. Si
+Flow no informara monto, llega `0`, que tampoco calza: el camino inseguro no
+existe.
+
+**La ruta de retorno no toca el pedido.** Solo consulta y redirige con 303.
+Quien confirma sigue siendo el webhook.
+
+**No hay redirección abierta.** `irA()` construye el destino sobre `SITIO_URL`,
+nunca sobre la cabecera `Host`, y el `pedidoId` se valida contra una expresión
+regular de UUID antes de ir al query string. No se puede inyectar un destino
+ni un valor arbitrario.
+
+**La ruta de retorno tiene límite por IP** (30/min). Importa porque cada
+visita gatilla una llamada saliente a Flow: sin el límite sería un
+amplificador.
+
+**El token no se filtra.** `llamar()` recibe la lista de secretos a ocultar y
+los reemplaza por `[oculto]` antes de registrar el detalle de un error de Flow.
+
+**No se distingue un token válido de uno inválido desde fuera.** Un token
+inventado hace fallar la consulta y manda a `pendiente`, igual que una caída
+de Flow. No hay oráculo.
+
+**La idempotencia cruzada está cubierta.** El índice único es
+`(pasarela, pago_id)`: que el `flowOrder` de Flow coincida numéricamente con
+un `payment id` de Mercado Pago no provoca colisión.
+
+### Observaciones menores (no son defectos)
+
+1. **`metodoGetStatus` es una variable de módulo mutable.** Si Flow resulta no
+   aceptar GET, cada instancia serverless aprende a usar POST por su cuenta y
+   lo olvida al reciclarse: una llamada extra por arranque en frío. Si la
+   prueba de sandbox confirma que es POST, conviene fijarlo en el código y
+   anotarlo en `docs/15-flow.md` en vez de dejarlo al descubrimiento.
+
+2. **Un `commerceOrder` malformado haría fallar el cast a uuid en Postgres**,
+   devolviendo 500 y dejando a Flow reintentando. No puede ocurrir —el
+   `commerceOrder` lo ponemos nosotros— pero si alguna vez se acepta un pago
+   creado fuera de este flujo, hay que validar el formato antes de la consulta.
+
+### Lo que esta revisión NO cubre
+
+Que Flow acepte nuestra firma y nuestros cobros. Eso solo se prueba contra el
+sandbox con credenciales reales, y está pendiente.

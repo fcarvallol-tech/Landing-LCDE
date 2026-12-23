@@ -165,3 +165,27 @@ Costo de cada reembolso: **$202 CLP**.
 
 Dato útil para el negocio: en un Pack Portátil de $29.990, la comisión por
 Webpay es ~$1.139 y por transferencia ~$472. La transferencia cuesta un tercio.
+
+## Credenciales y datos de prueba (sandbox)
+
+> ⚠ **Las credenciales de sandbox pueden ser distintas de las de producción.**
+> El sandbox vive en `sandbox.flow.cl` y suele requerir registro aparte. Usar
+> la API Key de producción contra el sandbox da **401 en todas las llamadas**,
+> que es el mismo síntoma que una firma mal calculada. Antes de dar por mala
+> la firma, confirmar que la clave corresponde al entorno.
+
+Datos de prueba, de la documentación oficial (`developers.flow.cl/en/docs/credentials`):
+
+| Dato | Valor |
+|---|---|
+| Tarjeta de crédito (Chile) | `4051885600446623` |
+| Vencimiento | `11/27` |
+| CVV | `123` |
+| RUT para el simulador de banco | `11111111-1` |
+| Clave para el simulador de banco | `123` |
+
+El RUT y la clave son para los medios que pasan por una simulación bancaria
+(transferencia / Khipu), no para la tarjeta.
+
+> Flow **no puede notificar a `localhost`**. La prueba de punta a punta tiene
+> que correr contra la URL pública del sitio.
