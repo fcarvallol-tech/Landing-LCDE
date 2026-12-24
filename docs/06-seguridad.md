@@ -56,7 +56,7 @@ niños. El estándar es alto. Todo lo de esta lista es obligatorio, no opcional.
   si no, un limitador en memoria con `Map` documentado como suficiente para este volumen.
 - **Honeypot**: un campo oculto (`aria-hidden`, fuera de pantalla, `tabindex=-1`,
   `autocomplete=off`) que los bots llenan. Si viene con contenido → 200 falso, sin crear pedido.
-- **Time trap**: si el formulario se envía en menos de 3 segundos desde que se montó, rechazar.
+- **Time trap**: si el formulario se envía en menos de 1,5 segundos desde que se montó, rechazar. (Era 3 segundos; con autocompletado una persona real puede enviar más rápido. Ver DECISIONES.md.)
 - No uses CAPTCHA en esta versión: mata la conversión y no hace falta a este volumen.
 
 ## 6. Cabeceras de seguridad

@@ -661,3 +661,25 @@ fotos, la razón social, el RUT y el domicilio, la información del art. 32 y lo
   WhatsApp con el número de pedido) y el enlace absoluto a `/terminos`. El correo igual no
   sale mientras `RESEND_API_KEY` esté vacía: configurar Resend sigue bloqueando el
   lanzamiento (docs/16).
+
+## Campo trampa que bloqueaba compras reales (24 de diciembre de 2026)
+
+En producción, una persona apretó "Pagar con tarjeta" y saltó directo a `/pago/error` sin
+pasar por Flow. El honeypot se llamaba `apellidoSegundo`, y Chrome lo autocompletaba como
+"segundo apellido", un campo chileno legítimo. El servidor descartaba el pedido como bot, sin
+dejar nada en el log.
+
+- **Nombre nuevo, sin significado:** `referenciaControl`, con `autoComplete="off"`,
+  `data-1p-ignore`, `data-lpignore="true"` y `data-form-type="other"`.
+- **Log al activarse:** `console.warn` con el nombre (máx. 60 caracteres), el correo
+  **enmascarado** (`f***@dominio`), el largo de lo que traía la trampa (no su contenido) y los
+  ms del formulario. Se enmascara porque la política de privacidad (§9) promete no dejar
+  correos completos en los registros. El dominio y el nombre bastan para reconocer el caso.
+  El time trap también deja un aviso.
+- **Time trap de 3000 a 1500 ms:** con todo autocompletado, alguien que llega desde
+  "Lo quiero" solo tiene que marcar los términos y apretar pagar, y eso puede tomar menos de 3
+  segundos. Un script envía en milisegundos, así que 1,5 s sigue atajándolo. Este caso no
+  fallaba en silencio: devolvía 400 con "Eso fue demasiado rápido".
+- **El nombre viejo se acepta y se ignora:** como el esquema es estricto, una pestaña abierta
+  antes del deploy, que todavía manda `apellidoSegundo`, habría recibido un 400. Ahora ese
+  campo se acepta y no se mira. Se puede quitar de `validacion.ts` pasadas unas semanas.

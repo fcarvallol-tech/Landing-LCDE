@@ -83,11 +83,24 @@ export async function POST(peticion: NextRequest) {
   // ── b. Honeypot y time trap ───────────────────────────────────────────────
   // Un bot llenó el campo invisible. Respondemos 200 con una URL falsa para no
   // enseñarle qué lo delató, pero no creamos ningún pedido.
-  if (datos.apellidoSegundo.trim().length > 0) {
+  // Se avisa en el log: si la trampa atrapa a una persona real (pasó con el
+  // autocompletado de Chrome), tiene que verse en Vercel. El correo va
+  // enmascarado: la política de privacidad (§9) promete no dejar correos
+  // completos en los registros.
+  if (datos.referenciaControl.trim().length > 0) {
+    console.warn(
+      `[checkout] honeypot activado: pedido descartado. nombre="${datos.cliente.nombre.slice(0, 60)}" ` +
+        `correo=${correoEnmascarado(datos.cliente.email)} ` +
+        `largo_trampa=${datos.referenciaControl.length} ms_formulario=${datos.tiempoFormulario}`,
+    )
     return NextResponse.json({ url: `${SITIO_URL}/pago/error` }, { status: 200 })
   }
 
   if (datos.tiempoFormulario > 0 && datos.tiempoFormulario < MS_MINIMO_FORMULARIO) {
+    console.warn(
+      `[checkout] envío demasiado rápido (${datos.tiempoFormulario} ms): ` +
+        `correo=${correoEnmascarado(datos.cliente.email)}`,
+    )
     return error(
       'Eso fue demasiado rápido. Revisa tus datos y vuelve a enviar el formulario.',
       400,
@@ -221,6 +234,13 @@ export async function POST(peticion: NextRequest) {
       502,
     )
   }
+}
+
+/** "felipe@gmail.com" → "f***@gmail.com": se reconoce el caso sin guardar el correo. */
+function correoEnmascarado(correo: string): string {
+  const arroba = correo.lastIndexOf('@')
+  if (arroba < 1) return '***'
+  return `${correo[0]}***${correo.slice(arroba)}`
 }
 
 function mensajeDe(fallo: unknown): string {

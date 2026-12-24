@@ -164,11 +164,19 @@ export const esquemaCheckout = z
     /**
      * Honeypot. Las personas no lo ven; los bots lo llenan.
      * Si llega con algo, respondemos 200 falso y no creamos nada.
+     * El nombre no significa nada a propósito: ver FormularioEntrega.tsx.
      */
-    apellidoSegundo: z.string().max(500).optional().default(''),
+    referenciaControl: z.string().max(500).optional().default(''),
     /**
-     * Milisegundos desde que se montó el formulario. Menos de 3 segundos es
-     * un bot: nadie llena una dirección completa en ese tiempo.
+     * Nombre anterior del honeypot. Se acepta y se IGNORA: una pestaña abierta
+     * antes del deploy todavía lo manda, a veces autocompletado por Chrome
+     * con un segundo apellido real. Rechazarlo (el esquema es estricto)
+     * dejaría fuera a esa persona. Se puede quitar pasadas unas semanas.
+     */
+    apellidoSegundo: z.string().max(500).optional(),
+    /**
+     * Milisegundos desde que se montó el formulario. Bajo el mínimo es un bot:
+     * ni con todo autocompletado alguien alcanza a marcar los términos y pagar.
      */
     tiempoFormulario: z.number().int().min(0).max(86_400_000).optional().default(0),
     /**
@@ -182,5 +190,12 @@ export const esquemaCheckout = z
 
 export type DatosCheckout = z.infer<typeof esquemaCheckout>
 
-/** Tiempo mínimo razonable para llenar el formulario (docs/06 §5). */
-export const MS_MINIMO_FORMULARIO = 3000
+/**
+ * Tiempo mínimo razonable para llenar el formulario (docs/06 §5).
+ *
+ * Era 3000. Con el autocompletado del navegador, una persona puede llegar
+ * desde "Lo quiero" con todo lleno, marcar los términos y apretar pagar en
+ * menos de 3 segundos: el umbral la confundía con un bot. 1500 sigue
+ * atajando a los scripts, que envían en milisegundos.
+ */
+export const MS_MINIMO_FORMULARIO = 1500

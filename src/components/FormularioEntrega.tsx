@@ -192,7 +192,7 @@ export function FormularioEntrega({
         terminos: datos.get('terminos') === 'on',
         marketing: datos.get('marketing') === 'on',
       },
-      apellidoSegundo: String(datos.get('apellidoSegundo') ?? ''),
+      referenciaControl: String(datos.get('referenciaControl') ?? ''),
       tiempoFormulario: Date.now() - montadoEn.current,
       ...(campana ? { campana } : {}),
     }
@@ -286,20 +286,25 @@ export function FormularioEntrega({
         de pantalla. Un bot que rellena todo lo que encuentra lo delata.
 
         La etiqueta dice explícitamente que no se complete y el campo no se
-        llama como ningún dato real: así el autocompletado del navegador o un
-        gestor de contraseñas no lo rellenan por su cuenta y dejan fuera a una
-        persona de verdad.
+        llama como ningún dato real. Antes se llamaba `apellidoSegundo`, y
+        Chrome lo autocompletaba como "segundo apellido" (un campo chileno
+        legítimo): el servidor descartaba compras reales como si fueran de un
+        bot. Por eso el nombre no significa nada y lleva los atributos que
+        respetan los gestores de contraseñas (1Password, LastPass y otros).
       */}
       <div className="trampa" aria-hidden="true">
-        <label htmlFor={campoId('apellidoSegundo')}>
+        <label htmlFor={campoId('referenciaControl')}>
           No completes este campo
         </label>
         <input
-          id={campoId('apellidoSegundo')}
-          name="apellidoSegundo"
+          id={campoId('referenciaControl')}
+          name="referenciaControl"
           type="text"
           tabIndex={-1}
           autoComplete="off"
+          data-1p-ignore=""
+          data-lpignore="true"
+          data-form-type="other"
           defaultValue=""
         />
       </div>
