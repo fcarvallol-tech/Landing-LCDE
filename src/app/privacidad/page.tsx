@@ -12,7 +12,7 @@ export const metadata: Metadata = {
     'Qué datos recoge La Casa del Estratega, para qué los usa, con quién los comparte, cuánto tiempo los guarda y cómo ejercer tus derechos.',
 }
 
-const ACTUALIZADO = '22 de diciembre de 2026'
+const ACTUALIZADO = '24 de diciembre de 2026'
 
 export default function PaginaPrivacidad() {
   return (
@@ -72,7 +72,7 @@ export default function PaginaPrivacidad() {
         <ul>
           <li>Procesar tu pedido y cobrarlo.</li>
           <li>Contactarte por WhatsApp o correo para coordinar la entrega.</li>
-          <li>Emitir y enviarte la boleta correspondiente.</li>
+          <li>Emitirte una boleta electrónica aparte, si nos la pides.</li>
           <li>Responder tus consultas y gestionar cambios, devoluciones o garantías.</li>
           <li>Cumplir obligaciones legales y tributarias.</li>
           <li>

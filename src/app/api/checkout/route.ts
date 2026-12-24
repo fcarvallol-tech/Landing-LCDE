@@ -109,10 +109,21 @@ export async function POST(peticion: NextRequest) {
 
   // ── c. Recalcular precios en el servidor ──────────────────────────────────
   // Esta es la única aritmética que existe. Sale del catálogo del servidor.
-  const totales = calcularTotales(datos.items)
+  // El despacho sale de la comuna YA VALIDADA contra COMUNAS (esquema zod):
+  // su tramo decide la tarifa. El cliente no manda ningún costo, y si lo
+  // mandara el esquema estricto lo rechazaría.
+  const totales = calcularTotales(datos.items, datos.cliente.comuna)
 
   if (totales.lineas.length === 0 || totales.total <= 0) {
     return error('Tu carrito está vacío.', 400)
+  }
+
+  // Con una comuna validada el costo siempre se conoce. Si no, es un error
+  // nuestro (una comuna sin tramo): mejor no cobrar que cobrar mal.
+  const costoEnvio = totales.costoEnvio
+  if (costoEnvio === null) {
+    console.error(`[checkout] comuna sin tarifa: ${datos.cliente.comuna}`)
+    return error('No pudimos calcular el despacho a tu comuna. Escríbenos por WhatsApp.', 500)
   }
 
   // ── Pasarela lista para cobrar ────────────────────────────────────────────
@@ -167,7 +178,7 @@ export async function POST(peticion: NextRequest) {
       es_regalo: cliente.esRegalo,
       mensaje_regalo: cliente.esRegalo ? cliente.mensajeRegalo : null,
       subtotal: totales.subtotal,
-      costo_envio: totales.costoEnvio,
+      costo_envio: costoEnvio,
       total: totales.total,
       acepta_terminos: datos.consentimientos.terminos,
       acepta_marketing: datos.consentimientos.marketing,
@@ -200,7 +211,7 @@ export async function POST(peticion: NextRequest) {
         cantidad: linea.cantidad,
         precioUnitario: linea.precioUnitario,
       })),
-      costoEnvio: totales.costoEnvio,
+      costoEnvio,
       total: totales.total,
       comprador: {
         nombre: cliente.nombre,

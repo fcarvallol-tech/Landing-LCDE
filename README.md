@@ -1,7 +1,7 @@
 # La Casa del Estratega — landing de venta
 
 Landing de una sola página con checkout real (Flow) para una tienda chilena de
-ajedrez. Cinco productos, despacho propio a nueve comunas de Santiago, y un panel para que el
+ajedrez. Cinco productos, despacho propio a 27 comunas de Santiago en tres tramos de tarifa, y un panel para que el
 dueño vea a quién le tiene que ir a entregar.
 
 > **¿No programas?** Este archivo no es para ti. Anda directo a
@@ -69,7 +69,7 @@ src/
   lib/
     catalogo.ts                   FUENTE DE VERDAD de los precios
     precios.ts                    Cálculo de totales y despacho
-    logistica.ts                  Las 9 comunas y las reglas de envío
+    logistica.ts                  Comunas por tramo, tarifas y reglas de envío
     validacion.ts                 Esquemas de Zod
     pagos/                        Interfaz de pasarela: flow.ts (activa), flow-firma.ts (+ test),
                                   mercadopago.ts (registrada, inactiva)

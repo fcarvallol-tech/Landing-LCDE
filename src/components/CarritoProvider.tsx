@@ -11,7 +11,7 @@ import {
 } from 'react'
 import { CATALOGO, esIdProducto, type IdProducto } from '@/lib/catalogo'
 import { calcularTotales, type Totales } from '@/lib/precios'
-import { MAX_CANTIDAD_POR_SKU, MAX_ITEMS_POR_PEDIDO } from '@/lib/logistica'
+import { MAX_CANTIDAD_POR_SKU, MAX_ITEMS_POR_PEDIDO, type Comuna } from '@/lib/logistica'
 import { agregarAlCarrito as pixelAgregar } from '@/lib/eventos'
 import type { ProductoPublico } from '@/lib/tipos'
 
@@ -22,6 +22,11 @@ import type { ProductoPublico } from '@/lib/tipos'
  * Los totales que se muestran salen de calcularTotales(), la misma función que
  * usa el servidor. Pero el número que se cobra es SIEMPRE el que recalcula el
  * servidor: esto es solo para que la persona vea lo que va a pasar.
+ *
+ * La comuna elegida en el formulario también vive acá (solo en memoria, no
+ * se guarda): el despacho depende de ella, y el carrito, la pantalla de
+ * compra y el formulario tienen que mostrar el mismo total. Mientras no hay
+ * comuna, el despacho es "desde $3.990" y no se suma.
  */
 
 const CLAVE = 'lcde:carrito'
@@ -31,6 +36,9 @@ export type Lineas = Partial<Record<IdProducto, number>>
 type ContextoCarrito = {
   lineas: Lineas
   totales: Totales
+  /** Comuna elegida en el formulario. null hasta que la persona elige. */
+  comuna: Comuna | null
+  fijarComuna: (comuna: Comuna | null) => void
   /** Estado de stock de cada producto, leído en el servidor. */
   stock: Record<IdProducto, ProductoPublico>
   abierto: boolean
@@ -189,6 +197,9 @@ export function CarritoProvider({
 
   const vaciar = useCallback(() => setLineas({}), [])
 
+  const [comuna, setComuna] = useState<Comuna | null>(null)
+  const fijarComuna = useCallback((c: Comuna | null) => setComuna(c), [])
+
   const totales = useMemo(
     () =>
       calcularTotales(
@@ -196,14 +207,17 @@ export function CarritoProvider({
           id,
           cantidad,
         })),
+        comuna,
       ),
-    [lineas],
+    [lineas, comuna],
   )
 
   const valor = useMemo<ContextoCarrito>(
     () => ({
       lineas,
       totales,
+      comuna,
+      fijarComuna,
       stock,
       abierto,
       agregar,
@@ -215,7 +229,7 @@ export function CarritoProvider({
       aviso,
       limpiarAviso: () => setAviso(null),
     }),
-    [lineas, totales, stock, abierto, agregar, quitar, fijarCantidad, vaciar, aviso],
+    [lineas, totales, comuna, fijarComuna, stock, abierto, agregar, quitar, fijarCantidad, vaciar, aviso],
   )
 
   return <Contexto.Provider value={valor}>{children}</Contexto.Provider>

@@ -79,8 +79,10 @@ pequeña; incluir la fuente **suma** confianza, no resta.
 ## C. Estructura de la página (orden de secciones)
 
 1. **Hero** — Titular emocional + subtítulo + CTA "Ver los packs" + franja de cobertura.
-2. **Franja de confianza** — Despacho gratis desde $39.990 · Entrega personal en 9 comunas ·
-   Pago con tarjeta · Coordinación por WhatsApp.
+2. **Franja de confianza** — Despacho gratis desde $39.990 · Entrega personal en 27 comunas de Santiago ·
+   Pago con tarjeta · Coordinación por WhatsApp. En el sitio, la franja muestra cuatro puntos:
+   Entrega en persona · Pago con tarjeta · Coordinamos por WhatsApp · 10 días para
+   arrepentirte (el retracto, desde que lo recibes). Ya no "Boleta por correo".
 3. **Por qué el ajedrez** — Sección oscura, los 5 bloques de beneficios con su fuente.
 4. **Los packs** — Las 4 cajas + el reloj suelto. Cards con foto, contenido, edad, precio,
    badge de stock, botón. Pack Portátil marcado "Más elegido", Pack Completo con acento dorado.
@@ -89,7 +91,7 @@ pequeña; incluir la fuente **suma** confianza, no resta.
 6. **Datos curiosos** — Franja liviana con 3–4 tarjetas de la sección B.
 7. **"No necesitas saber jugar"** — Resuelve la objeción principal del papá/mamá.
    El ajedrez se aprende jugando, y aprender juntos es parte del regalo.
-8. **Cobertura y despacho** — Las 9 comunas, el umbral de envío gratis, los plazos.
+8. **Cobertura y despacho** — Las comunas agrupadas por tramo con su tarifa, el umbral de envío gratis (solo tramo 1), los plazos. Ver docs/04.
 9. **FAQ** — Acordeón accesible (`<details>` nativo o equivalente con ARIA correcto).
 10. **Cierre** — CTA final + Instagram + WhatsApp + correo.
 11. **Footer** — Términos, privacidad, contacto, comunas, año.
@@ -108,7 +110,7 @@ de despacho gratis. En mobile, barra sticky inferior con total y botón.
 
 Subtítulo tipo:
 > Packs de ajedrez para regalar y jugar en casa, desde $15.990. Los entregamos personalmente en
-> la zona oriente de Santiago.
+> Santiago.
 
 CTA primario: **"Ver los packs"** / **"Comprar ahora"**
 CTA secundario: **"Escríbenos por WhatsApp"**
@@ -118,12 +120,18 @@ CTA secundario: **"Escríbenos por WhatsApp"**
 ## E. FAQ (contenido base — ajusta la redacción, no los hechos)
 
 **¿A qué comunas llegan?**
-Peñalolén, La Reina, Las Condes, Ñuñoa, Santiago Centro, Providencia, Vitacura,
-Lo Barnechea y Huechuraba. Por ahora entregamos solo ahí, porque la entrega la hacemos
-nosotros mismos.
+Entregamos personalmente en 27 comunas de Santiago: el oriente y el centro, buena parte del
+norte, el poniente y el sur, y Colina, incluido Chicureo. La entrega la hacemos nosotros
+mismos. La lista completa está al elegir tu comuna en el formulario de compra y en los
+términos y condiciones.
 
 **¿Cuánto cuesta el despacho?**
-Gratis en compras desde $39.990. Bajo ese monto, $3.990.
+Depende de tu comuna. Oriente y centro: $3.990, gratis en compras desde $39.990. Norte,
+poniente y sur: $5.990. Colina y Chicureo: $7.990. El costo exacto lo ves al elegir tu
+comuna, antes de pagar.
+
+_(Ambas respuestas se generan desde `TRAMOS` en `src/lib/logistica.ts`; si cambia una
+tarifa, cambian solas.)_
 
 **¿Cuándo me llega?**
 Te escribimos por WhatsApp dentro de 24 horas hábiles para coordinar día y hora.
@@ -152,7 +160,11 @@ Desde los 5 años para el Pack Esencial. Los packs con reloj funcionan mejor des
 Sí. Viene en su cajita, a $24.990.
 
 **¿Hacen boleta?**
-Sí, te la enviamos por correo junto con la confirmación de tu pedido.
+Sí. El comprobante de pago de tu compra con tarjeta vale como boleta electrónica ante el SII, así que no necesitas nada más. Si igual quieres una boleta aparte, escríbenos por WhatsApp o al correo y te la emitimos.
+
+_(Desde el 1 de enero de 2027 el comprobante de pago con tarjeta es la boleta electrónica: no
+se emite un documento aparte salvo que la persona lo pida. Nunca prometer "te enviamos la
+boleta por correo". Sin jerga tributaria: nada de "modelo de emisión".)_
 
 **¿Y si no estoy en esas comunas?**
 Escríbenos por WhatsApp y vemos qué podemos hacer.
@@ -181,7 +193,7 @@ panel. La comuna en el asunto para que ordene la ruta desde el inbox.
 ## G. Legales (redactar de verdad, no lorem ipsum)
 
 **Términos y condiciones** deben cubrir: identidad del vendedor, productos y precios en CLP
-con IVA incluido, formas de pago, cobertura de despacho limitada a las 9 comunas, plazos de
+con IVA incluido, formas de pago, cobertura de despacho limitada a las comunas de docs/04 con la tarifa de cada tramo, plazos de
 entrega estimados (no garantizados), política de cambios y devoluciones, y el **derecho a
 retracto de 10 días** que la Ley 19.496 del consumidor contempla para compras a distancia
 en Chile. El retracto se afirma sin condiciones: desde la Ley 21.398 el vendedor no puede

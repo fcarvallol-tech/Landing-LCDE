@@ -172,6 +172,15 @@ function direccionCompleta(pedido: PedidoConItems): string {
 // ── Correo al comprador ─────────────────────────────────────────────────────
 
 /**
+ * Boleta: el comprobante de pago con tarjeta vale como boleta electrónica
+ * ante el SII (Felipe declaró ese modo en el sistema gratuito del SII, desde
+ * el 1 de enero de 2027). No se manda otro documento. Ver DECISIONES.md.
+ */
+const TEXTO_BOLETA =
+  'El comprobante de pago de tu compra con tarjeta vale como boleta electrónica ante el SII. ' +
+  'Si necesitas una boleta aparte, respóndenos este correo o escríbenos por WhatsApp y te la emitimos.'
+
+/**
  * Condiciones de la compra, en la confirmación escrita (art. 12 A de la
  * Ley 19.496). Si la confirmación no las informa, el plazo de retracto se
  * extiende de 10 a 90 días. Por eso van siempre: enlace a los términos y el
@@ -245,7 +254,7 @@ ${bloqueCondiciones(pedido)}
 <a href="https://wa.me/${NEGOCIO.whatsappNumero}" style="display:inline-block;background:${C.terracota};color:${C.crema};text-decoration:none;padding:11px 22px;border-radius:8px;font-weight:700;font-size:15px;">Escribirnos por WhatsApp</a>
 </div>
 
-<p style="margin:22px 0 0;font-size:13px;color:${C.gris};">Te enviamos la boleta junto con esta confirmación.</p>
+<p style="margin:22px 0 0;font-size:13px;color:${C.gris};">${TEXTO_BOLETA}</p>
 `
 
   const texto = [
@@ -262,6 +271,8 @@ ${bloqueCondiciones(pedido)}
     `Total: ${formatearPrecio(pedido.total)}`,
     '',
     `Dirección de entrega: ${direccionCompleta(pedido)}`,
+    '',
+    TEXTO_BOLETA,
     '',
     'Condiciones de tu compra:',
     textoRetracto(pedido.numero),

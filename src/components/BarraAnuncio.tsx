@@ -1,5 +1,5 @@
 import { formatearPrecio } from '@/lib/catalogo'
-import { ENVIO_GRATIS_DESDE } from '@/lib/logistica'
+import { COMUNAS, ENVIO_GRATIS_DESDE, ZONA_ENVIO_GRATIS } from '@/lib/logistica'
 
 /**
  * Barra de anuncio (docs/12-rediseno.md §1 y docs/10).
@@ -22,12 +22,15 @@ export function BarraAnuncio({ integrada = false }: { integrada?: boolean } = {}
       <p className="contenedor relative z-[1] flex flex-wrap items-center justify-center gap-x-2 py-1.5 text-center text-[0.75rem] leading-snug font-medium tracking-wide sm:py-2 sm:text-[0.8125rem]">
         <span className="whitespace-nowrap">
           Despacho gratis desde{' '}
-          <span className="numeros">{formatearPrecio(ENVIO_GRATIS_DESDE)}</span>
+          <span className="numeros">{formatearPrecio(ENVIO_GRATIS_DESDE)}</span> en{' '}
+          {ZONA_ENVIO_GRATIS}
         </span>
         <span aria-hidden="true" className="hidden text-[var(--color-dorado)] min-[480px]:inline">
           ·
         </span>
-        <span className="whitespace-nowrap">Entrega personal en Santiago oriente</span>
+        <span className="whitespace-nowrap">
+          Entrega personal en {COMUNAS.length} comunas de Santiago
+        </span>
       </p>
     </div>
   )

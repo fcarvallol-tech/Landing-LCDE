@@ -4,7 +4,7 @@ import { ImageResponse } from 'next/og'
 import { FOTO_OG } from '@/lib/fotos-generadas'
 import { imagenDeMarca } from '@/lib/icono-marca'
 import { PRODUCTOS, formatearPrecio } from '@/lib/catalogo'
-import { COMUNAS, ENVIO_GRATIS_DESDE } from '@/lib/logistica'
+import { COMUNAS, ENVIO_GRATIS_DESDE, ZONA_ENVIO_GRATIS } from '@/lib/logistica'
 
 /**
  * Imagen que se ve al compartir el link (1200×630), sobre todo por WhatsApp.
@@ -128,7 +128,7 @@ export async function GET() {
               {`Entrega en persona en ${COMUNAS.length} comunas de Santiago`}
             </div>
             <div style={{ display: 'flex', fontSize: 22, color: '#FAF3E8', opacity: 0.7, marginTop: 6 }}>
-              {`Despacho gratis desde ${formatearPrecio(ENVIO_GRATIS_DESDE)}`}
+              {`Despacho gratis desde ${formatearPrecio(ENVIO_GRATIS_DESDE)} en ${ZONA_ENVIO_GRATIS}`}
             </div>
             <div style={{ display: 'flex', fontSize: 22, color: '#C08A2E', marginTop: 6 }}>
               lacasadelestratega.cl

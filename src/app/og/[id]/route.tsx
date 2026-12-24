@@ -97,7 +97,7 @@ export async function GET(_peticion: Request, { params }: { params: Promise<{ id
             {formatearPrecio(producto.precio)}
           </div>
           <div style={{ display: 'flex', fontSize: 24, color: '#FAF3E8', opacity: 0.6, marginTop: 14 }}>
-            Entrega personal en Santiago oriente
+            Entrega personal en Santiago
           </div>
         </div>
 

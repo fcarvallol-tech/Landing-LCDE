@@ -4,7 +4,7 @@ import { MarcoPagina } from '@/components/MarcoPagina'
 import { ProsaLegal } from '@/components/ProsaLegal'
 import { AvisoLegal } from '@/components/AvisoLegal'
 import { NEGOCIO } from '@/lib/negocio'
-import { COMUNAS, COSTO_ENVIO, ENVIO_GRATIS_DESDE } from '@/lib/logistica'
+import { COMUNAS, TRAMOS, nombreVisibleComuna } from '@/lib/logistica'
 import { formatearPrecio } from '@/lib/catalogo'
 import { NOMBRE_PASARELA_ACTIVA } from '@/lib/pagos/pasarela'
 
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
     'Condiciones de venta de La Casa del Estratega: precios, pagos, cobertura de despacho, plazos, cambios, devoluciones y derecho a retracto.',
 }
 
-const ACTUALIZADO = '22 de diciembre de 2026'
+const ACTUALIZADO = '24 de diciembre de 2026'
 
 export default function PaginaTerminos() {
   return (
@@ -75,20 +75,37 @@ export default function PaginaTerminos() {
             La compra se entiende perfeccionada cuando la plataforma de pago nos confirma que el
             pago fue aprobado. Recién en ese momento se reserva el producto a tu nombre.
           </li>
-          <li>Emitimos boleta electrónica, que se envía al correo que registres.</li>
+          <li>
+            El comprobante de pago que recibes al pagar con tarjeta{' '}
+            <strong>es válido como boleta electrónica</strong> ante el Servicio de
+            Impuestos Internos (SII). Si necesitas una boleta electrónica aparte,
+            escríbenos por WhatsApp o a{' '}
+            <a href={`mailto:${NEGOCIO.email}`}>{NEGOCIO.email}</a> y te la emitimos.
+          </li>
         </ul>
 
         <h2>4. Cobertura de despacho</h2>
         <p>
           La entrega la realizamos nosotros mismos, en persona. Por eso{' '}
           <strong>despachamos únicamente a las siguientes {COMUNAS.length} comunas</strong>{' '}
-          de la Región Metropolitana:
+          de la Región Metropolitana, agrupadas en tramos según la distancia:
         </p>
-        <ul>
-          {COMUNAS.map((comuna) => (
-            <li key={comuna}>{comuna}</li>
-          ))}
-        </ul>
+        {TRAMOS.map((tramo) => (
+          <div key={tramo.id}>
+            <p>
+              <strong>
+                Tramo {tramo.id} — {tramo.zona}
+              </strong>
+            </p>
+            <ul>
+              {[...tramo.comunas]
+                .sort((a, b) => a.localeCompare(b, 'es'))
+                .map((comuna) => (
+                  <li key={comuna}>{nombreVisibleComuna(comuna)}</li>
+                ))}
+            </ul>
+          </div>
+        ))}
         <p>
           No realizamos envíos fuera de esta cobertura ni a través de empresas de
           transporte. Si vives fuera de estas comunas, escríbenos por WhatsApp antes de
@@ -96,18 +113,30 @@ export default function PaginaTerminos() {
         </p>
 
         <h2>5. Costo de despacho</h2>
+        <p>
+          El costo depende del tramo de la comuna de entrega, y lo ves antes de pagar, al
+          elegir tu comuna:
+        </p>
         <ul>
+          {TRAMOS.map((tramo) => (
+            <li key={tramo.id}>
+              <strong>
+                Tramo {tramo.id} ({tramo.zona}):
+              </strong>{' '}
+              {formatearPrecio(tramo.costo)} por pedido
+              {tramo.envioGratisDesde === null ? (
+                '.'
+              ) : (
+                <>
+                  , y despacho <strong>sin costo</strong> en compras con un valor de
+                  productos igual o superior a {formatearPrecio(tramo.envioGratisDesde)}.
+                </>
+              )}
+            </li>
+          ))}
           <li>
-            Compras con un valor de productos igual o superior a{' '}
-            {formatearPrecio(ENVIO_GRATIS_DESDE)}: despacho{' '}
-            <strong>sin costo</strong>.
-          </li>
-          <li>
-            Compras bajo ese monto: {formatearPrecio(COSTO_ENVIO)} de despacho.
-          </li>
-          <li>
-            El umbral se calcula sobre el valor de los productos, sin considerar el costo
-            de despacho.
+            El despacho sin costo aplica solo donde se indica. El umbral se calcula sobre
+            el valor de los productos, sin considerar el costo de despacho.
           </li>
         </ul>
 

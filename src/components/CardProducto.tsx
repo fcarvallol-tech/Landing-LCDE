@@ -3,7 +3,8 @@
 import Link from 'next/link'
 import { useEffect, useRef } from 'react'
 import { formatearPrecio, rutaProducto, type Producto } from '@/lib/catalogo'
-import { calcularEnvio } from '@/lib/precios'
+import { alcanzaEnvioGratis } from '@/lib/precios'
+import { ZONA_ENVIO_GRATIS } from '@/lib/logistica'
 import { FotoProducto } from '@/components/FotoProducto'
 import { useCarrito } from '@/components/CarritoProvider'
 import { agregarAlCarrito, verProducto } from '@/lib/eventos'
@@ -84,13 +85,14 @@ export function CardProducto({
         ? { texto: textoDestacado, clase: 'bg-[var(--color-terracota)] text-[var(--color-crema)]' }
         : null
 
-  // "Despacho gratis incluido": sale de calcularEnvio(), la misma función con
-  // que el servidor cobra, así que sigue sola a ENVIO_GRATIS_DESDE. Es un dato
+  // "Despacho gratis en oriente y centro": sale de alcanzaEnvioGratis(), el
+  // mismo umbral con que el servidor cobra (tramo 1 de logistica.ts). Dice
+  // dónde aplica porque en los otros tramos no hay despacho gratis. Es un dato
   // del precio, no urgencia ni marketing: va junto al precio, con contorno en
   // vez de relleno, y nunca choca con la etiqueta de arriba (si compartieran
   // fila, en las cards angostas se partiría en dos líneas y descuadraría los
   // nombres entre cards). Sobre un producto agotado no aporta nada.
-  const incluyeDespacho = !agotado && calcularEnvio(producto.precio) === 0
+  const incluyeDespacho = !agotado && alcanzaEnvioGratis(producto.precio)
 
   return (
     <article
@@ -150,7 +152,7 @@ export function CardProducto({
             // en las cards angostas (dos columnas, en tablet). En la fila de
             // cinco (≥1280px) no cabe al lado y baja bajo el precio.
             <span className="max-w-[8.5rem] rounded-md border border-[var(--color-exito)] px-2 py-0.5 text-[10.5px] leading-[1.2] font-bold tracking-wider text-[var(--color-exito)] uppercase">
-              Despacho gratis incluido
+              Despacho gratis en {ZONA_ENVIO_GRATIS}
             </span>
           )}
         </div>

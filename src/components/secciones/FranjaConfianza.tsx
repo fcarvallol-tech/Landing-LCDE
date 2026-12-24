@@ -3,13 +3,18 @@
  *
  * Cuatro hechos operativos, sin repetir el precio del despacho: ese vive en
  * la barra de anuncio y en la sección de cobertura, y en ningún otro lugar.
+ *
+ * El cuarto era "Boleta por correo". Ya no aplica: el comprobante de pago
+ * vale como boleta y no se manda otro documento. Lo reemplaza el derecho a
+ * retracto de 10 días desde la recepción, que es ley y está en /terminos §7.
+ * Es real y le habla directo a quien regala.
  */
 
 const PUNTOS = [
   { titulo: 'Entrega en persona', detalle: 'No un courier.' },
   { titulo: 'Pago con tarjeta', detalle: 'Nunca vemos sus datos.' },
   { titulo: 'Coordinamos por WhatsApp', detalle: 'Dentro de 24 horas.' },
-  { titulo: 'Boleta por correo', detalle: 'Con la confirmación.' },
+  { titulo: '10 días para arrepentirte', detalle: 'Desde que lo recibes.' },
 ]
 
 export function FranjaConfianza() {

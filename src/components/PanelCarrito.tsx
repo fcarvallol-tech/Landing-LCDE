@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { CATALOGO, formatearPrecio, type IdProducto } from '@/lib/catalogo'
 import { useCarrito } from '@/components/CarritoProvider'
 import { BarraEnvioGratis } from '@/components/BarraEnvioGratis'
+import { ValorDespacho, etiquetaTotal } from '@/components/ValorDespacho'
 import { FormularioEntrega } from '@/components/FormularioEntrega'
 import { PiezaDeProducto } from '@/components/Piezas'
 import { FotoProducto } from '@/components/FotoProducto'
@@ -27,6 +28,7 @@ export function PanelCarrito() {
     cerrar,
     lineas,
     totales,
+    comuna,
     stock,
     fijarCantidad,
     quitar,
@@ -235,10 +237,7 @@ export function PanelCarrito() {
                   })}
                 </ul>
 
-                <BarraEnvioGratis
-                  subtotal={totales.subtotal}
-                  falta={totales.faltaParaEnvioGratis}
-                />
+                <BarraEnvioGratis totales={totales} comuna={comuna} />
               </div>
             )
           ) : (
@@ -264,15 +263,11 @@ export function PanelCarrito() {
               <div className="flex justify-between">
                 <dt>Despacho</dt>
                 <dd className="precio font-semibold">
-                  {totales.envioEsGratis ? (
-                    <span className="text-[var(--color-exito)]">Gratis</span>
-                  ) : (
-                    formatearPrecio(totales.costoEnvio)
-                  )}
+                  <ValorDespacho totales={totales} />
                 </dd>
               </div>
               <div className="mt-1 flex justify-between border-t border-[var(--color-beige-borde)] pt-2 text-base">
-                <dt className="font-semibold text-[var(--color-carbon)]">Total</dt>
+                <dt className="font-semibold text-[var(--color-carbon)]">{etiquetaTotal(totales)}</dt>
                 <dd className="precio text-lg font-bold text-[var(--color-carbon)]">
                   {formatearPrecio(totales.total)}
                 </dd>

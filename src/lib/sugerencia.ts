@@ -32,7 +32,8 @@ export function sugerenciaParaEnvioGratis(
     .filter(([, n]) => n > 0)
     .map(([id, cantidad]) => ({ id, cantidad }))
 
-  const { subtotal } = calcularTotales(items)
+  // Solo importa el subtotal: el despacho no entra en qué sugerir.
+  const { subtotal } = calcularTotales(items, null)
   if (items.length === 0 || subtotal >= ENVIO_GRATIS_DESDE) return null
 
   const yaTieneReloj = items.some((i) => TRAEN_RELOJ.includes(i.id))

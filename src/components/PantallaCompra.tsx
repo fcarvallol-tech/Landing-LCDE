@@ -12,8 +12,9 @@ import { FormularioEntrega } from '@/components/FormularioEntrega'
 import { FotoProducto } from '@/components/FotoProducto'
 import { GaleriaProducto } from '@/components/GaleriaProducto'
 import { FichaMedidas } from '@/components/FichaMedidas'
-import { calcularEnvio } from '@/lib/precios'
-import { COSTO_ENVIO } from '@/lib/logistica'
+import { alcanzaEnvioGratis } from '@/lib/precios'
+import { TRAMOS, ZONA_ENVIO_GRATIS } from '@/lib/logistica'
+import { ValorDespacho, etiquetaTotal } from '@/components/ValorDespacho'
 
 /**
  * Ficha de producto + compra (docs/12-rediseno.md §4 y docs/13 §2).
@@ -34,7 +35,7 @@ import { COSTO_ENVIO } from '@/lib/logistica'
  * cantidades, y recalcula todo desde su propio catálogo.
  */
 export function PantallaCompra({ id }: { id: IdProducto }) {
-  const { stock } = useCarrito()
+  const { stock, comuna } = useCarrito()
   const [lineas, setLineas] = useState<Lineas>({ [id]: 1 })
   const [esRegalo, setEsRegalo] = useState(false)
   const [mensajeRegalo, setMensajeRegalo] = useState('')
@@ -42,7 +43,7 @@ export function PantallaCompra({ id }: { id: IdProducto }) {
   const items = (Object.entries(lineas) as [IdProducto, number][])
     .filter(([, n]) => n > 0)
     .map(([idLinea, cantidad]) => ({ id: idLinea, cantidad }))
-  const totales = calcularTotales(items)
+  const totales = calcularTotales(items, comuna)
 
   const agotados = useMemo(
     () =>
@@ -90,7 +91,15 @@ export function PantallaCompra({ id }: { id: IdProducto }) {
       : principal.etiqueta === 'tope-de-gama'
         ? 'El regalo grande'
         : null
-  const incluyeDespacho = calcularEnvio(principal.precio) === 0
+  // El despacho gratis existe solo en el tramo 1. Sin comuna todavía, se dice
+  // dónde aplica; con una comuna de otro tramo, no se promete.
+  const textoDespachoGratis = !alcanzaEnvioGratis(principal.precio)
+    ? null
+    : comuna === null
+      ? `Despacho gratis en ${ZONA_ENVIO_GRATIS}`
+      : totales.envioEsGratis
+        ? 'Despacho gratis incluido'
+        : null
   const traeTablero = id !== 'reloj'
 
   return (
@@ -128,9 +137,9 @@ export function PantallaCompra({ id }: { id: IdProducto }) {
             <p className="precio text-[2rem] leading-none font-extrabold text-[var(--color-carbon)]">
               {formatearPrecio(principal.precio)}
             </p>
-            {incluyeDespacho ? (
+            {textoDespachoGratis ? (
               <span className="rounded-md border border-[var(--color-exito)] px-2 py-0.5 text-[11px] font-bold tracking-wider text-[var(--color-exito)] uppercase">
-                Despacho gratis incluido
+                {textoDespachoGratis}
               </span>
             ) : (
               <span className="text-sm text-[var(--color-gris)]">IVA incluido</span>
@@ -254,7 +263,7 @@ export function PantallaCompra({ id }: { id: IdProducto }) {
           </ul>
 
           <div className="mt-4">
-            <BarraEnvioGratis subtotal={totales.subtotal} falta={totales.faltaParaEnvioGratis} />
+            <BarraEnvioGratis totales={totales} comuna={comuna} />
           </div>
 
           {/* El empujón: sumar sin salir de la pantalla. */}
@@ -296,15 +305,11 @@ export function PantallaCompra({ id }: { id: IdProducto }) {
             <div className="flex justify-between">
               <dt>Despacho</dt>
               <dd className="precio font-semibold">
-                {totales.envioEsGratis ? (
-                  <span className="text-[var(--color-exito)]">Gratis</span>
-                ) : (
-                  formatearPrecio(totales.costoEnvio)
-                )}
+                <ValorDespacho totales={totales} />
               </dd>
             </div>
             <div className="mt-1 flex justify-between border-t border-[var(--color-beige-borde)] pt-2 text-base">
-              <dt className="font-semibold text-[var(--color-carbon)]">Total</dt>
+              <dt className="font-semibold text-[var(--color-carbon)]">{etiquetaTotal(totales)}</dt>
               <dd className="precio text-lg font-bold text-[var(--color-carbon)]">
                 {formatearPrecio(totales.total)}
               </dd>
@@ -351,11 +356,12 @@ export function PantallaCompra({ id }: { id: IdProducto }) {
  * costo del despacho: pedir $24.990 para ahorrar $3.990 no es un argumento.
  * Qué producto se sugiere lo sigue decidiendo src/lib/sugerencia.ts.
  */
-function textoSugerencia(id: IdProducto, daEnvioGratis: boolean, falta: number): string {
+function textoSugerencia(id: IdProducto, daEnvioGratis: boolean, falta: number | null): string {
   const argumento =
     id === 'reloj'
       ? 'Súmale el reloj: con reloj, los dos juegan contra el tiempo.'
       : `Súmale un ${CATALOGO[id].nombre}: un segundo tablero, para tener uno en casa y otro para regalar.`
-  const mencionarDespacho = daEnvioGratis && falta <= COSTO_ENVIO
+  // falta es null fuera del tramo 1 o sin comuna: ahí no hay despacho gratis que ofrecer.
+  const mencionarDespacho = daEnvioGratis && falta !== null && falta <= TRAMOS[0].costo
   return mencionarDespacho ? `${argumento} Y el despacho te queda gratis.` : argumento
 }

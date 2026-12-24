@@ -35,7 +35,7 @@ convence y vende, y un panel simple para que el dueño vea a quién le tiene que
    Si necesitas un dato que no está ahí, no lo pongas.
 4. **No inventes fotos de producto.** Usa los placeholders descritos en `public/productos/README.md`.
    La página debe verse bien igual cuando la foto todavía no existe.
-5. **Solo se despacha a las 9 comunas listadas** en `docs/04-logistica.md`. Esto debe ser
+5. **Solo se despacha a las comunas listadas** en `docs/04-logistica.md` (27, en tres tramos de tarifa). Esto debe ser
    explícito y visible en la página, no letra chica.
 6. **Español de Chile.** Todos los textos visibles, en español neutro-chileno, tuteando.
 7. **Trabaja de corrido.** El dueño quiere que hagas lo máximo posible sin preguntar.

@@ -190,7 +190,7 @@ carga esa funcionalidad. Si falta una obligatoria, falla al arrancar con un mens
 - `metadata` de Next con título, descripción, `openGraph` e imagen OG 1200×630 generada
   (puede ser con `next/og`).
 - `lang="es-CL"`.
-- JSON-LD: `Organization`, `LocalBusiness` (con `areaServed` = las 9 comunas) y `Product`
+- JSON-LD: `Organization`, `LocalBusiness` (con `areaServed` = todas las comunas de despacho) y `Product`
   con `offers` por cada SKU.
 - `robots.txt` y `sitemap.xml`. `/admin` con `noindex`.
 - `favicon` y `apple-touch-icon` a partir del escudo (si no hay logo disponible, genera un

@@ -1,5 +1,5 @@
 import { formatearPrecio } from '@/lib/catalogo'
-import { COMUNAS, COSTO_ENVIO, ENVIO_GRATIS_DESDE, TEXTO_PLAZO } from '@/lib/logistica'
+import { COMUNAS, TEXTO_COBERTURA, TEXTO_PLAZO, TRAMOS, nombreVisibleComuna } from '@/lib/logistica'
 import { WA_FUERA_DE_COBERTURA } from '@/lib/negocio'
 import { Torre } from '@/components/Piezas'
 
@@ -7,8 +7,8 @@ import { Torre } from '@/components/Piezas'
  * Cobertura y despacho (docs/04-logistica.md, docs/13 §1).
  *
  * Es uno de los DOS únicos lugares de la página donde se habla de despacho
- * (el otro es la barra de anuncio). Acá va todo junto: las 9 comunas, el
- * precio y el plazo.
+ * (el otro es la barra de anuncio). Acá va todo junto: las comunas, agrupadas
+ * por tramo con su tarifa, y el plazo. Todo sale de TRAMOS (logistica.ts).
  *
  * Arriba, una marquesina lenta con las comunas (docs/13 §4b): decora e
  * informa. Es solo decorativa para lectores de pantalla (aria-hidden): la
@@ -26,18 +26,30 @@ export function Cobertura() {
           <div className="revelar">
             <p className="eyebrow mb-3">Cobertura</p>
             <h2 id="despacho-titulo" className="mb-6 text-[length:var(--text-h2)]">
-              Estas nueve comunas. Por ahora, solo estas.
+              {COMUNAS.length} comunas de Santiago, en tres tramos.
             </h2>
-            <ul className="flex flex-wrap gap-2">
-              {COMUNAS.map((comuna) => (
-                <li
-                  key={comuna}
-                  className="rounded-lg border border-[var(--color-carbon)] bg-[var(--color-beige)] px-3 py-1.5 text-sm font-semibold text-[var(--color-carbon)]"
-                >
-                  {comuna}
-                </li>
+            <p className="medida mb-6 leading-relaxed">{TEXTO_COBERTURA}</p>
+            <div className="flex flex-col gap-5">
+              {TRAMOS.map((tramo) => (
+                <div key={tramo.id}>
+                  <h3 className="mb-2 text-base font-semibold text-[var(--color-carbon)]">
+                    {tramo.zona}
+                  </h3>
+                  <ul className="flex flex-wrap gap-2">
+                    {[...tramo.comunas]
+                      .sort((a, b) => a.localeCompare(b, 'es'))
+                      .map((comuna) => (
+                        <li
+                          key={comuna}
+                          className="rounded-lg border border-[var(--color-carbon)] bg-[var(--color-beige)] px-3 py-1.5 text-sm font-semibold text-[var(--color-carbon)]"
+                        >
+                          {nombreVisibleComuna(comuna)}
+                        </li>
+                      ))}
+                  </ul>
+                </div>
               ))}
-            </ul>
+            </div>
 
             <p className="mt-5 text-sm">
               <a
@@ -53,16 +65,24 @@ export function Cobertura() {
 
           <div className="revelar">
             <dl className="rounded-xl border-2 border-[var(--color-carbon)] bg-white p-6 text-[0.9375rem] sombra-block">
-              <div className="flex items-baseline justify-between gap-4 border-b border-[var(--color-beige-borde)] pb-3">
-                <dt>Desde {formatearPrecio(ENVIO_GRATIS_DESDE)}</dt>
-                <dd className="precio font-bold text-[var(--color-exito)]">Despacho gratis</dd>
-              </div>
-              <div className="flex items-baseline justify-between gap-4 border-b border-[var(--color-beige-borde)] py-3">
-                <dt>Bajo ese monto</dt>
-                <dd className="precio font-bold text-[var(--color-carbon)]">
-                  {formatearPrecio(COSTO_ENVIO)}
-                </dd>
-              </div>
+              {TRAMOS.map((tramo) => (
+                <div
+                  key={tramo.id}
+                  className="flex items-baseline justify-between gap-4 border-b border-[var(--color-beige-borde)] py-3 first:pt-0"
+                >
+                  <dt>
+                    {tramo.zona}
+                    {tramo.envioGratisDesde !== null && (
+                      <span className="block text-sm text-[var(--color-exito)]">
+                        Gratis desde {formatearPrecio(tramo.envioGratisDesde)}
+                      </span>
+                    )}
+                  </dt>
+                  <dd className="precio font-bold text-[var(--color-carbon)]">
+                    {formatearPrecio(tramo.costo)}
+                  </dd>
+                </div>
+              ))}
               <div className="pt-3">
                 <dt className="font-semibold text-[var(--color-carbon)]">Cuándo llega</dt>
                 <dd className="mt-1 leading-relaxed">{TEXTO_PLAZO}</dd>

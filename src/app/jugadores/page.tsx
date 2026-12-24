@@ -39,7 +39,7 @@ export const revalidate = 60
 
 const TITULO = 'Tablero de ajedrez de 50 × 50 cm que se enrolla'
 const DESCRIPCION =
-  'Tablero de 50 × 50 cm con casillas de 5,8 cm, rey de 9,6 cm y superficie de goma que se enrolla. Pack con reloj de ajedrez. Entrega personal en Santiago oriente.'
+  'Tablero de 50 × 50 cm con casillas de 5,8 cm, rey de 9,6 cm y superficie de goma que se enrolla. Pack con reloj de ajedrez. Entrega personal en Santiago.'
 
 export const metadata: Metadata = {
   title: TITULO,
@@ -103,7 +103,7 @@ export default async function PaginaJugadores() {
 
               <p className="medida mt-3 text-base leading-relaxed text-[var(--color-marron)] sm:mt-4 sm:text-lg">
                 Un tablero de 50 × 50 cm que se enrolla, piezas con un rey de 9,6 cm y, si
-                lo quieres, el reloj. Te lo entregamos en persona en Santiago oriente.
+                lo quieres, el reloj. Te lo entregamos en persona en Santiago.
               </p>
 
               {/* Las medidas, de entrada y con números. */}

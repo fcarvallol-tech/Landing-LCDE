@@ -683,3 +683,72 @@ dejar nada en el log.
 - **El nombre viejo se acepta y se ignora:** como el esquema es estricto, una pestaña abierta
   antes del deploy, que todavía manda `apellidoSegundo`, habría recibido un 400. Ahora ese
   campo se acepta y no se mira. Se puede quitar de `validacion.ts` pasadas unas semanas.
+
+## Despacho en tres tramos: 27 comunas (24 de diciembre de 2026)
+
+Felipe amplió la cobertura de 9 a 27 comunas, con tres tarifas (detalle en `docs/04`):
+tramo 1, oriente y centro, $3.990 y gratis desde $39.990, igual que antes; tramo 2, norte,
+poniente y sur, $5.990 sin despacho gratis; tramo 3, Colina (con Chicureo), $7.990 sin
+despacho gratis.
+
+- **Un solo dato:** `TRAMOS` en `logistica.ts`. `COMUNAS` se deriva de ahí (`as const`, así
+  `z.enum(COMUNAS)` y el tipo `Comuna` siguen funcionando) y `esComunaValida()` sigue igual.
+  `COSTO_ENVIO` desaparece. Quedan `ENVIO_GRATIS_DESDE` (umbral del tramo 1, para los textos),
+  `COSTO_ENVIO_DESDE` (la tarifa más baja, para el "desde") y `tramoDe(comuna)`.
+- **Servidor:** `calcularTotales(items, comuna)` con la comuna ya validada por zod. Si el
+  costo saliera `null` (una comuna sin tramo, un error nuestro), el checkout responde 500
+  antes de tocar la base: mejor no cobrar que cobrar mal. El pedido guarda `costoEnvio`
+  calculado por el servidor y lo mismo va a la pasarela. No hace falta migración: la base no
+  restringe ni la comuna ni el costo.
+- **Sin comuna no se inventa un costo:** `costoEnvio` es `null`, el despacho dice
+  "desde $3.990" y el total se rotula "Total sin despacho". La comuna elegida vive en el
+  contexto del carrito (solo en memoria), y el `<select>` del formulario está controlado por
+  ella. Al elegirla, el carrito, la pantalla de compra y el formulario muestran el total
+  exacto.
+- **Barra de despacho gratis solo en el tramo 1.** Sin comuna, en vez de "te faltan $X" va
+  una línea informativa: "En el oriente y centro, despacho gratis desde $39.990. El costo
+  exacto lo ves al elegir tu comuna." Así el carrito, antes del formulario, no se queda sin
+  la palanca de conversión y no le promete nada a quien vive en Maipú. Con una comuna de los
+  tramos 2 o 3 no aparece nada. La sugerencia "Súmale el reloj" sigue igual; solo menciona el
+  despacho gratis con una comuna del tramo 1.
+- **Desplegable:** agrupado con `<optgroup>` por tramo. El título de cada grupo dice la zona y
+  la tarifa ("Oriente y centro: despacho $3.990 (gratis desde $39.990)"), y cada opción lleva
+  su costo ("Maipú · $5.990"), porque en algunos celulares el título del grupo se ve poco.
+  Dentro de cada grupo, orden alfabético. Al elegir, debajo aparece "Despacho a Maipú:
+  $5.990."
+- **Colina** se muestra como "Colina (incluye Chicureo)" en el desplegable, la sección de
+  cobertura y /terminos. El valor que viaja y se guarda sigue siendo "Colina".
+- **Textos:** todo lo que decía "Santiago oriente" o "9 comunas" ahora dice "Santiago" o "27
+  comunas de Santiago". Todo lo que cita el despacho gratis dice dónde aplica: "en oriente y
+  centro". Eso cubre la barra de anuncio, las tarjetas, la ficha, la imagen de compartir, la
+  descripción del sitio y /jugadores. Las FAQ de cobertura y costo se generan desde `TRAMOS`.
+  /terminos lista las comunas por tramo con su tarifa y se actualizó su fecha. Los correos
+  no necesitaban cambios: muestran el `costo_envio` guardado en el pedido.
+- **Nombres de zona:** son aproximados a propósito. Huechuraba está al norte pero es tramo 1,
+  y Macul, La Florida y Puente Alto, que son más bien suroriente, quedan en "sur". Lo exacto
+  es la tabla de docs/04 y el desplegable.
+- **Pendiente para Felipe:** los mensajes de docs/19 y los textos de Instagram siguen
+  diciendo que entrega en 9 comunas o en la zona oriente.
+
+## Boleta: el comprobante de pago vale como boleta (24 de diciembre de 2026)
+
+Felipe se inscribió en el sistema gratuito de boleta electrónica del SII y eligió no emitir
+boleta cuando recibe un pago electrónico. Desde el 1 de enero de 2027, el comprobante de
+pago de una compra con tarjeta es la boleta. Lo que queda de diciembre Felipe las emite a
+mano, pero los textos no cambian por eso.
+
+El sitio prometía una boleta por correo que no iba a llegar. Se corrigió en cinco lugares:
+/terminos §3, el correo de confirmación (HTML y texto plano), la franja de confianza, la
+pregunta frecuente "¿Hacen boleta?" y /privacidad §4. Este último no estaba en la lista
+original: decía que los datos se usan para "emitir y enviarte la boleta".
+
+- **Redacción:** "El comprobante de pago de tu compra con tarjeta vale como boleta
+  electrónica ante el SII", y si alguien quiere una aparte, se emite a pedido por WhatsApp o
+  correo. Sin "modelo de emisión" ni más jerga. Se habla solo de tarjeta porque es lo
+  declarado: para la transferencia por Flow no está verificado, y en ese caso queda la
+  boleta a pedido.
+- **Franja de confianza:** "Boleta por correo" pasa a ser "10 días para arrepentirte / Desde
+  que lo recibes", el derecho a retracto de la Ley 19.496 que ya está en /terminos §7. Es
+  real, le habla a quien regala y no repite "Entrega en persona" ni "Pago con tarjeta", que
+  ya estaban en la franja.
+

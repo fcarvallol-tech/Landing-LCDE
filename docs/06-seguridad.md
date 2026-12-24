@@ -41,7 +41,7 @@ niños. El estándar es alto. Todo lo de esta lista es obligatorio, no opcional.
 
 - **Zod en el 100% de los endpoints**, sobre el body ya parseado, con `.strict()` para
   rechazar campos desconocidos.
-- Comuna: `z.enum([...las 9 comunas])`. No hay texto libre.
+- Comuna: `z.enum(COMUNAS)`, derivada de los tramos de `logistica.ts`. No hay texto libre. El costo de despacho lo decide el servidor desde el tramo de esa comuna validada.
 - Email: validación de formato + longitud máxima 254.
 - Teléfono: normalizar y validar formato chileno móvil.
 - Campos de texto libre (dirección, referencia, mensaje de regalo): longitud máxima estricta

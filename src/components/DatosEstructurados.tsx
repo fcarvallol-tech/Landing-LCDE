@@ -9,7 +9,7 @@ import type { IdProducto } from '@/lib/catalogo'
 /**
  * JSON-LD (docs/05-arquitectura.md, sección SEO).
  *
- * Organization + LocalBusiness con las 9 comunas como areaServed, un Product
+ * Organization + LocalBusiness con todas las comunas de despacho como areaServed, un Product
  * con su offer por cada SKU, y la FAQ. El contenido sale de las mismas
  * constantes que pinta la página: no hay forma de que se desincronicen.
  */

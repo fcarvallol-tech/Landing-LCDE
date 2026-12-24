@@ -8,6 +8,23 @@
  * informados es el activo más frágil de esta página.
  */
 
+import { TEXTO_COBERTURA, TRAMOS } from '@/lib/logistica'
+
+/** Costos de despacho por tramo, en una frase. Sale de TRAMOS: nunca se desfasa. */
+function respuestaCostoDespacho(): string {
+  const pesos = (n: number) => '$' + n.toLocaleString('es-CL')
+  const partes = TRAMOS.map((t) => {
+    const gratis =
+      t.envioGratisDesde === null ? '' : ', gratis en compras desde ' + pesos(t.envioGratisDesde)
+    return t.zona + ': ' + pesos(t.costo) + gratis
+  })
+  return (
+    'Depende de tu comuna. ' +
+    partes.join('. ') +
+    '. El costo exacto lo ves al elegir tu comuna, antes de pagar.'
+  )
+}
+
 export type Beneficio = {
   titulo: string
   /** Titular corto, lo único visible junto con `linea` (docs/13 §1). */
@@ -81,11 +98,12 @@ const TODAS_LAS_PREGUNTAS: Pregunta[] = [
   {
     pregunta: '¿A qué comunas llegan?',
     respuesta:
-      'Peñalolén, La Reina, Las Condes, Ñuñoa, Santiago Centro, Providencia, Vitacura, Lo Barnechea y Huechuraba. Por ahora entregamos solo ahí, porque la entrega la hacemos nosotros mismos.',
+      TEXTO_COBERTURA +
+      ' La entrega la hacemos nosotros mismos. La lista completa está al elegir tu comuna en el formulario de compra y en los términos y condiciones.',
   },
   {
     pregunta: '¿Cuánto cuesta el despacho?',
-    respuesta: 'Gratis en compras desde $39.990. Bajo ese monto, $3.990.',
+    respuesta: respuestaCostoDespacho(),
   },
   {
     pregunta: '¿Cuándo me llega?',
@@ -118,7 +136,7 @@ const TODAS_LAS_PREGUNTAS: Pregunta[] = [
   {
     pregunta: '¿Hacen boleta?',
     respuesta:
-      'Sí, te la enviamos por correo junto con la confirmación de tu pedido.',
+      'Sí. El comprobante de pago de tu compra con tarjeta vale como boleta electrónica ante el SII, así que no necesitas nada más. Si igual quieres una boleta aparte, escríbenos por WhatsApp o al correo y te la emitimos.',
   },
   {
     pregunta: '¿Y si no estoy en esas comunas?',

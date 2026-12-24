@@ -2,8 +2,8 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { obtenerEstadoProductos } from '@/lib/datos'
 import { CATALOGO, PRODUCTOS, formatearPrecio, idPorSlug, rutaProducto } from '@/lib/catalogo'
-import { calcularEnvio } from '@/lib/precios'
-import { ENVIO_GRATIS_DESDE } from '@/lib/logistica'
+import { alcanzaEnvioGratis } from '@/lib/precios'
+import { ENVIO_GRATIS_DESDE, ZONA_ENVIO_GRATIS } from '@/lib/logistica'
 import { NEGOCIO } from '@/lib/negocio'
 import { SITIO_URL } from '@/lib/sitio'
 import { CarritoProvider } from '@/components/CarritoProvider'
@@ -46,8 +46,10 @@ export async function generateMetadata({
   const precio = formatearPrecio(producto.precio)
   const titulo = `${producto.nombre} · ${precio}`
   const despacho =
-    calcularEnvio(producto.precio) === 0 ? 'Despacho gratis.' : `Despacho gratis desde ${formatearPrecio(ENVIO_GRATIS_DESDE)}.`
-  const descripcion = `${producto.trae}, ${precio}. ${producto.resumen} Entrega personal en Santiago oriente. ${despacho}`
+    alcanzaEnvioGratis(producto.precio)
+      ? `Despacho gratis en ${ZONA_ENVIO_GRATIS}.`
+      : `Despacho gratis desde ${formatearPrecio(ENVIO_GRATIS_DESDE)} en ${ZONA_ENVIO_GRATIS}.`
+  const descripcion = `${producto.trae}, ${precio}. ${producto.resumen} Entrega personal en Santiago. ${despacho}`
   const url = `${SITIO_URL}${rutaProducto(id)}`
   const imagen = { url: `/og/${id}`, width: 1200, height: 630, alt: producto.alt }
 

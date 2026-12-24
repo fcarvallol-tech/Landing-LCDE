@@ -2,13 +2,23 @@
 
 import { useEffect, useId, useRef, useState } from 'react'
 import Link from 'next/link'
-import { COMUNAS, ETIQUETA_HORARIO, HORARIOS_PREFERIDOS } from '@/lib/logistica'
+import {
+  COMUNAS,
+  ETIQUETA_HORARIO,
+  HORARIOS_PREFERIDOS,
+  TRAMOS,
+  esComunaValida,
+  nombreVisibleComuna,
+  tramoDe,
+  type Comuna,
+  type Tramo,
+} from '@/lib/logistica'
 import { WA_FUERA_DE_COBERTURA } from '@/lib/negocio'
 import { normalizarTelefono } from '@/lib/validacion'
 import { formatearPrecio } from '@/lib/catalogo'
 import { campanaRecordada } from '@/lib/campanas'
 import type { Totales } from '@/lib/precios'
-import type { Lineas } from '@/components/CarritoProvider'
+import { useCarrito, type Lineas } from '@/components/CarritoProvider'
 import { iniciarCheckout } from '@/lib/eventos'
 import { NOMBRE_PASARELA_ACTIVA } from '@/lib/pagos/pasarela'
 
@@ -16,7 +26,7 @@ import { NOMBRE_PASARELA_ACTIVA } from '@/lib/pagos/pasarela'
  * Formulario de entrega (docs/04-logistica.md).
  *
  * Detalles que importan:
- *  - La comuna es un <select> cerrado con las 9 comunas. No hay texto libre:
+ *  - La comuna es un <select> cerrado con las comunas de TRAMOS, agrupadas por tramo y con su tarifa. No hay texto libre:
  *    es imposible comprar hacia otra comuna desde acá, y el servidor lo
  *    revalida igual.
  *  - Honeypot invisible + marca de tiempo del montaje (docs/06 §5).
@@ -63,6 +73,9 @@ export function FormularioEntrega({
   regalo?: { esRegalo: boolean; mensaje: string }
 }) {
   const idBase = useId()
+  // La comuna vive en el carrito: el total del carrito y de la pantalla de
+  // compra se actualiza apenas la persona la elige.
+  const { comuna, fijarComuna } = useCarrito()
 
   const [errores, setErrores] = useState<Errores>({})
   const [errorGeneral, setErrorGeneral] = useState<string | null>(null)
@@ -369,17 +382,40 @@ export function FormularioEntrega({
         <label className="etiqueta" htmlFor={campoId('comuna')}>
           Comuna
         </label>
-        <select {...props('comuna')} className="campo" autoComplete="address-level3" required defaultValue="">
+        {/* Agrupado por tramo, con el costo en el título de cada grupo: nadie
+            elige su comuna y después se encuentra otro total. */}
+        <select
+          {...props('comuna')}
+          className="campo"
+          autoComplete="address-level3"
+          required
+          value={comuna ?? ''}
+          onChange={(evento) => {
+            const valor = evento.target.value
+            fijarComuna(esComunaValida(valor) ? valor : null)
+          }}
+        >
           <option value="" disabled>
             Elige tu comuna
           </option>
-          {COMUNAS.map((comuna) => (
-            <option key={comuna} value={comuna}>
-              {comuna}
-            </option>
+          {TRAMOS.map((tramo) => (
+            <optgroup key={tramo.id} label={etiquetaTramo(tramo)}>
+              {[...tramo.comunas]
+                .sort((a, b) => a.localeCompare(b, 'es'))
+                .map((c) => (
+                  <option key={c} value={c}>
+                    {`${nombreVisibleComuna(c)} · ${formatearPrecio(tramo.costo)}`}
+                  </option>
+                ))}
+            </optgroup>
           ))}
         </select>
         {error('comuna')}
+        {comuna && (
+          <p className="mt-1.5 text-sm text-[var(--color-carbon)]" aria-live="polite">
+            {detalleDespacho(comuna)}
+          </p>
+        )}
         <p className="mt-1.5 text-xs text-[var(--color-gris)]">
           <a
             href={WA_FUERA_DE_COBERTURA}
@@ -543,7 +579,9 @@ export function FormularioEntrega({
             <span className="block text-xs text-[var(--color-gris)]">
               {totales.envioEsGratis
                 ? 'Con despacho gratis'
-                : `Incluye ${formatearPrecio(totales.costoEnvio)} de despacho`}
+                : totales.costoEnvio === null
+                  ? 'Más el despacho: elige tu comuna para verlo'
+                  : `Incluye ${formatearPrecio(totales.costoEnvio)} de despacho`}
             </span>
           </span>
           <span className="precio text-xl font-extrabold text-[var(--color-carbon)]">
@@ -571,4 +609,22 @@ export function FormularioEntrega({
       </p>
     </form>
   )
+}
+
+/** Título del grupo del desplegable: zona y tarifa, y el despacho gratis si aplica. */
+function etiquetaTramo(tramo: Tramo): string {
+  const gratis =
+    tramo.envioGratisDesde === null
+      ? ''
+      : ` (gratis desde ${formatearPrecio(tramo.envioGratisDesde)})`
+  return `${tramo.zona}: despacho ${formatearPrecio(tramo.costo)}${gratis}`
+}
+
+/** Lo que cuesta el despacho a la comuna elegida, dicho en una frase. */
+function detalleDespacho(comuna: Comuna): string {
+  const tramo = tramoDe(comuna)
+  const base = `Despacho a ${nombreVisibleComuna(comuna)}: ${formatearPrecio(tramo.costo)}`
+  return tramo.envioGratisDesde === null
+    ? `${base}.`
+    : `${base}, gratis en compras desde ${formatearPrecio(tramo.envioGratisDesde)}.`
 }
